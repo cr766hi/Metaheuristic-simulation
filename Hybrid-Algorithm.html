@@ -1,0 +1,3655 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Komparasi Algoritma Hybrid: Memetic Algorithm vs. Q-Learning Hyper-Heuristic — Kelompok 7 Kelas A</title>
+
+  <!-- Google Fonts: Poppins (300, 400, 500, 600, 700) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            limestone: '#F5F2EB',
+            chalk: '#FFFFFF',
+            sand: '#EBE6DA',
+            clay: '#D6CFC0',
+            ink: '#1D2620',
+            moss: '#525D55',
+            forest: '#2B593F',
+            forestsoft: '#E4EFE8',
+            terracotta: '#A64F2C',
+            terrasoft: '#F4E6DF',
+            slate: '#436469',
+            slatesoft: '#E5ECEE',
+            ochre: '#A97D32',
+            ochresoft: '#F5EFE1',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Global Poppins typography (strictly flat editorial aesthetic, zero gradients) */
+    *,
+    *::before,
+    *::after {
+      font-family: 'Poppins', sans-serif;
+      box-sizing: border-box;
+    }
+
+    /* Monospace strictly restricted to Slide 10 pseudocode blocks */
+    .code-block,
+    .code-block * {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #F5F2EB;
+      color: #1D2620;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Slide display & subtle transition */
+    .slide-panel {
+      display: none;
+    }
+
+    .slide-panel.active {
+      display: block;
+      animation: fadeUp 160ms ease-out;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Flat custom range slider */
+    input[type="range"].earth-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: #D6CFC0;
+      border-radius: 2px;
+      outline: none;
+    }
+
+    input[type="range"].earth-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      background: #2B593F;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px #2B593F;
+    }
+
+    input[type="range"].earth-range::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      background: #2B593F;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px #2B593F;
+    }
+
+    input[type="range"].earth-range-terra::-webkit-slider-thumb {
+      background: #A64F2C;
+      box-shadow: 0 0 0 1px #A64F2C;
+    }
+
+    input[type="range"].earth-range-terra::-moz-range-thumb {
+      background: #A64F2C;
+      box-shadow: 0 0 0 1px #A64F2C;
+    }
+
+    /* Clean flat scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #EBE6DA;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #BDB5A3;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8F8776;
+    }
+  </style>
+</head>
+
+<body class="bg-limestone text-ink min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       FIXED TOP NAVIGATION BAR (FLAT SOLID CHALK + CLAY HAIRLINE)
+  ========================================================= -->
+  <header class="fixed top-0 left-0 right-0 z-40 bg-chalk border-b border-clay">
+    <div class="max-w-[1320px] mx-auto h-12 px-3 sm:px-6 flex items-center justify-between gap-2">
+      <!-- Short Presentation Title -->
+      <button type="button" onclick="goToSlide(1)"
+        class="text-left text-xs sm:text-sm font-semibold tracking-tight text-ink hover:text-forest transition-colors truncate">
+        SOKA Kelompok 7 (A): Memetic vs. QL-HH
+      </button>
+
+      <!-- Current Slide Indicator -->
+      <div class="shrink-0 text-xs sm:text-sm font-semibold text-ink tabular-nums">
+        <span id="slideCounterText">01 / 12</span>
+      </div>
+
+      <!-- Flat Text Navigation & Utility Controls -->
+      <nav class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button type="button" onclick="toggleOverview(true)"
+          class="px-2 sm:px-2.5 py-1.5 text-xs font-medium text-moss hover:text-ink hover:bg-sand rounded transition-colors">
+          Overview (G)
+        </button>
+        <button type="button" id="btnNotesToggle" onclick="toggleNotes()"
+          class="hidden sm:inline-block px-2.5 py-1.5 text-xs font-medium text-moss hover:text-ink hover:bg-sand rounded transition-colors">
+          Speaker Notes (N)
+        </button>
+        <button type="button" onclick="goToSlide(11)"
+          class="px-2 sm:px-2.5 py-1.5 text-xs font-semibold text-white bg-forest hover:bg-[#224732] rounded transition-colors">
+          Live Lab (11)
+        </button>
+        <button type="button" id="topBtnPrev" onclick="changeSlide(-1)"
+          class="px-2 sm:px-2.5 py-1.5 text-xs font-semibold border border-clay text-ink bg-chalk hover:bg-sand rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+          Prev
+        </button>
+        <button type="button" id="topBtnNext" onclick="changeSlide(1)"
+          class="px-2 sm:px-2.5 py-1.5 text-xs font-semibold border border-ink text-white bg-ink hover:bg-[#313D35] rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+          Next
+        </button>
+      </nav>
+    </div>
+
+    <!-- Flat Solid Progress Bar -->
+    <div class="w-full h-[2px] bg-sand">
+      <div id="topProgressBar" class="h-full bg-forest transition-all duration-200" style="width: 8.33%;"></div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN PRESENTATION CANVAS
+  ========================================================= -->
+  <main class="flex-1 pt-16 pb-10 px-3 sm:px-6 flex items-start sm:items-center justify-center">
+    <div class="w-full max-w-[1260px] bg-chalk border border-clay rounded-md p-5 sm:p-9 min-h-[630px]">
+
+      <!-- =====================================================
+           SLIDE 1 — TITLE & IDENTITY
+      ===================================================== -->
+      <section class="slide-panel active" data-slide="1">
+        <div class="min-h-[550px] flex flex-col justify-between gap-8">
+          <div class="space-y-5 pt-2">
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-forest">
+              Strategi Optimasi Komputasi Awan (SOKA) | Kelompok 7, Kelas A
+            </p>
+            <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-ink leading-[1.16] max-w-4xl">
+              Komparasi Algoritma Hybrid untuk Cloud Task Scheduling
+            </h1>
+            <p class="text-base sm:text-xl font-medium text-moss max-w-3xl leading-relaxed">
+              <span class="text-forest font-semibold">Memetic Algorithm (GA + Local Search)</span> vs.
+              <span class="text-terracotta font-semibold">Q-Learning Hyper-Heuristic (QL-HH)</span>
+            </p>
+          </div>
+
+          <!-- Two-Column Conceptual Preview (Uniform 1px borders, no left accent bars) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 bg-forestsoft border border-clay rounded">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-forest mb-1">Hybrid 1 | Solution Space
+              </p>
+              <p class="text-sm font-bold text-ink mb-1">Memetic Algorithm (GA + Local Search)</p>
+              <p class="text-xs text-moss leading-relaxed">
+                Low-Level Teamwork Hybrid (LTH) yang memadukan global exploration Genetic Algorithm dengan local
+                refinement pada Bottleneck VM.
+              </p>
+            </div>
+            <div class="p-4 bg-terrasoft border border-clay rounded">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-terracotta mb-1">Hybrid 2 | Heuristic
+                Space</p>
+              <p class="text-sm font-bold text-ink mb-1">Q-Learning Hyper-Heuristic (QL-HH)</p>
+              <p class="text-xs text-moss leading-relaxed">
+                Online Selection Hyper-Heuristic dengan Domain Barrier yang mempelajari pemilihan Low-Level Heuristic
+                (LLH) optimal secara adaptif.
+              </p>
+            </div>
+          </div>
+
+          <!-- Clean 5-Column Member Grid -->
+          <div class="border-t border-clay pt-5 space-y-3">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-moss">Anggota Kelompok 7</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div class="p-3 bg-limestone border border-clay rounded">
+                <p class="text-[11px] font-semibold text-moss tabular-nums">01</p>
+                <p class="text-xs font-semibold text-ink mt-1">Adiwidya Budi Pratama</p>
+              </div>
+              <div class="p-3 bg-limestone border border-clay rounded">
+                <p class="text-[11px] font-semibold text-moss tabular-nums">02</p>
+                <p class="text-xs font-semibold text-ink mt-1">Imam Mahmud Dalil Fauzan</p>
+              </div>
+              <div class="p-3 bg-limestone border border-clay rounded">
+                <p class="text-[11px] font-semibold text-moss tabular-nums">03</p>
+                <p class="text-xs font-semibold text-ink mt-1">Ahmad Yazid Arifuddin</p>
+              </div>
+              <div class="p-3 bg-limestone border border-clay rounded">
+                <p class="text-[11px] font-semibold text-moss tabular-nums">04</p>
+                <p class="text-xs font-semibold text-ink mt-1">Christiano Ronaldo Silalahi</p>
+              </div>
+              <div class="p-3 bg-limestone border border-clay rounded">
+                <p class="text-[11px] font-semibold text-moss tabular-nums">05</p>
+                <p class="text-xs font-semibold text-ink mt-1">Oscaryavat Viryavan</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Flat Quick-Jump Buttons -->
+          <div class="border-t border-clay pt-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="goToSlide(3)"
+                class="px-3.5 py-2 text-xs font-semibold bg-forest text-white hover:bg-[#224732] rounded transition-colors">
+                01. Memetic Algorithm (Slide 3)
+              </button>
+              <button type="button" onclick="goToSlide(6)"
+                class="px-3.5 py-2 text-xs font-semibold bg-terracotta text-white hover:bg-[#8B4023] rounded transition-colors">
+                02. Q-Learning Hyper-Heuristic (Slide 6)
+              </button>
+              <button type="button" onclick="goToSlide(11)"
+                class="px-3.5 py-2 text-xs font-semibold bg-chalk border border-ink text-ink hover:bg-sand rounded transition-colors">
+                03. Comparison &amp; Live Lab (Slide 9 &amp; 11)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 2 — BACKGROUND & HYBRID TAXONOMY
+      ===================================================== -->
+      <section class="slide-panel" data-slide="2">
+        <div class="space-y-6">
+          <div class="border-b border-clay pb-4">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-moss mb-1">02 | Background &amp;
+              Taxonomy</p>
+            <h2 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+              Keterbatasan Pendekatan Tunggal &amp; Peta Taksonomi Hybrid
+            </h2>
+          </div>
+
+          <!-- Framing Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="p-4 bg-limestone border border-clay rounded">
+              <p class="text-xs font-bold text-ink mb-1.5">Akar Masalah NP-Hard</p>
+              <p class="text-xs text-moss leading-relaxed">
+                Pemetaan <span class="font-semibold text-ink">n</span> task ke <span
+                  class="font-semibold text-ink">m</span> VM heterogen memiliki ruang kombinatorial <span
+                  class="font-semibold text-ink tabular-nums">m<sup>n</sup></span>. Heuristik tunggal seperti Min-Min
+                bersifat kaku tanpa revisi keputusan, sementara Pure GA dengan populasi awal acak dan generasi terbatas
+                rentan mengalami konvergensi prematur bahkan bisa kalah dari Min-Min.
+              </p>
+            </div>
+            <div class="p-4 bg-forestsoft border border-clay rounded">
+              <p class="text-xs font-bold text-forest mb-1.5">Hybrid 1: Memetic Algorithm</p>
+              <p class="text-xs text-ink leading-relaxed">
+                Beroperasi langsung di <span class="font-semibold">Solution Space</span> sebagai <span
+                  class="font-semibold">Low-Level Teamwork Hybrid (LTH)</span> dalam taksonomi Talbi. Operator Local
+                Search disisipkan ke dalam siklus evolusi populasi GA untuk memperbaiki Offspring.
+              </p>
+            </div>
+            <div class="p-4 bg-terrasoft border border-clay rounded">
+              <p class="text-xs font-bold text-terracotta mb-1.5">Hybrid 2: QL-HH</p>
+              <p class="text-xs text-ink leading-relaxed">
+                Beroperasi di <span class="font-semibold">Heuristic Space</span> sebagai <span
+                  class="font-semibold">Online Selection Hyper-Heuristic</span> dalam taksonomi Burke et al. Agen
+                Q-Learning memilih Low-Level Heuristic (LLH) terbaik secara adaptif berdasarkan umpan balik performa.
+              </p>
+            </div>
+          </div>
+
+          <!-- Interactive 2-Tab Taxonomy Switcher -->
+          <div class="border border-clay rounded-md p-5 bg-limestone space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-clay pb-3">
+              <p class="text-xs font-semibold uppercase tracking-[0.08em] text-moss">Diagram Interaktif Taksonomi</p>
+              <div class="inline-flex border border-clay rounded bg-chalk p-1">
+                <button type="button" id="s2TabTalbi" onclick="switchS2Tab('talbi')"
+                  class="px-3 py-1.5 text-xs font-semibold rounded bg-forest text-white transition-colors">
+                  Talbi Taxonomy (2x2 Matrix)
+                </button>
+                <button type="button" id="s2TabBurke" onclick="switchS2Tab('burke')"
+                  class="px-3 py-1.5 text-xs font-medium rounded text-moss hover:text-ink transition-colors">
+                  Two-Space Architecture (Burke et al.)
+                </button>
+              </div>
+            </div>
+
+            <!-- Tab 1: Talbi 2x2 Matrix -->
+            <div id="s2PanelTalbi" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-7 grid grid-cols-12 gap-2">
+                <div class="col-span-2"></div>
+                <div
+                  class="col-span-5 py-2 px-2 text-center bg-sand border border-clay rounded text-xs font-semibold text-ink">
+                  Relay (Berurutan)
+                </div>
+                <div
+                  class="col-span-5 py-2 px-2 text-center bg-sand border border-clay rounded text-xs font-semibold text-ink">
+                  Teamwork (Terpadu)
+                </div>
+
+                <div
+                  class="col-span-2 flex items-center justify-center bg-sand border border-clay rounded p-2 text-center text-xs font-semibold text-ink">
+                  High-Level
+                </div>
+                <button type="button" id="talbi-HRH" onclick="selectTalbi('HRH')"
+                  class="col-span-5 text-left p-3.5 bg-chalk border border-clay rounded hover:border-ink transition-colors">
+                  <p class="text-[11px] font-semibold text-moss">HRH</p>
+                  <p class="text-xs font-bold text-ink mt-0.5">High-Level Relay Hybrid</p>
+                  <p class="text-[11px] text-moss mt-1">Output algoritma A menjadi input algoritma B.</p>
+                </button>
+                <button type="button" id="talbi-HTH" onclick="selectTalbi('HTH')"
+                  class="col-span-5 text-left p-3.5 bg-chalk border border-clay rounded hover:border-ink transition-colors">
+                  <p class="text-[11px] font-semibold text-moss">HTH</p>
+                  <p class="text-xs font-bold text-ink mt-0.5">High-Level Teamwork Hybrid</p>
+                  <p class="text-[11px] text-moss mt-1">Beberapa algoritma berjalan paralel dan bertukar solusi.</p>
+                </button>
+
+                <div
+                  class="col-span-2 flex items-center justify-center bg-sand border border-clay rounded p-2 text-center text-xs font-semibold text-ink">
+                  Low-Level
+                </div>
+                <button type="button" id="talbi-LRH" onclick="selectTalbi('LRH')"
+                  class="col-span-5 text-left p-3.5 bg-chalk border border-clay rounded hover:border-ink transition-colors">
+                  <p class="text-[11px] font-semibold text-moss">LRH</p>
+                  <p class="text-xs font-bold text-ink mt-0.5">Low-Level Relay Hybrid</p>
+                  <p class="text-[11px] text-moss mt-1">Satu algoritma memanggil prosedur lain di tiap langkah.</p>
+                </button>
+                <button type="button" id="talbi-LTH" onclick="selectTalbi('LTH')"
+                  class="col-span-5 text-left p-3.5 bg-forestsoft border border-forest rounded transition-colors">
+                  <p class="text-[11px] font-bold text-forest">LTH (Hybrid 1)</p>
+                  <p class="text-xs font-bold text-ink mt-0.5">Low-Level Teamwork Hybrid</p>
+                  <p class="text-[11px] text-ink mt-1">Operator algoritma lain menjadi bagian populasi.</p>
+                </button>
+              </div>
+
+              <div class="lg:col-span-5 p-4 bg-chalk border border-clay rounded space-y-2.5">
+                <p id="talbiDetailCode" class="text-[11px] font-bold uppercase tracking-[0.1em] text-forest">LTH |
+                  Memetic Algorithm</p>
+                <h3 id="talbiDetailTitle" class="text-sm font-bold text-ink">Low-Level Teamwork Hybrid (LTH)</h3>
+                <p id="talbiDetailDesc" class="text-xs text-moss leading-relaxed"></p>
+                <div class="pt-2.5 border-t border-clay">
+                  <p class="text-[11px] font-semibold text-ink">Contoh Cloud Task Scheduling:</p>
+                  <p id="talbiDetailExample" class="text-xs text-moss mt-0.5 leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Burke et al. Two-Space Architecture -->
+            <div id="s2PanelBurke" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-7 space-y-2.5">
+                <button type="button" id="burke-heuristic" onclick="selectBurke('heuristic')"
+                  class="w-full text-left p-4 bg-terrasoft border border-terracotta rounded transition-colors">
+                  <p class="text-[11px] font-bold uppercase tracking-[0.1em] text-terracotta">Layer 1 | Heuristic Space
+                    (High-Level Strategy)</p>
+                  <p class="text-sm font-bold text-ink mt-0.5">Q-Learning Agent (Control Domain)</p>
+                  <p class="text-xs text-moss mt-1">Mengevaluasi State &amp; Reward abstrak, lalu memilih indeks aksi
+                    Low-Level Heuristic (LLH) optimal.</p>
+                </button>
+
+                <button type="button" id="burke-barrier" onclick="selectBurke('barrier')"
+                  class="w-full text-center py-2.5 px-4 bg-sand border border-clay rounded hover:border-ink transition-colors">
+                  <p class="text-xs font-bold text-ink tracking-wide uppercase">Domain Barrier (Standardized Interface)
+                  </p>
+                  <p class="text-[11px] text-moss">State &amp; Reward naik ke Control Domain | Indeks Action LLH turun
+                    ke Problem Domain</p>
+                </button>
+
+                <button type="button" id="burke-solution" onclick="selectBurke('solution')"
+                  class="w-full text-left p-4 bg-chalk border border-clay rounded hover:border-ink transition-colors">
+                  <p class="text-[11px] font-bold uppercase tracking-[0.1em] text-forest">Layer 2 | Solution Space
+                    (Problem Domain)</p>
+                  <p class="text-sm font-bold text-ink mt-0.5">LLH Pool &amp; Cloud Schedule Representation</p>
+                  <p class="text-xs text-moss mt-1">Memanipulasi pemetaan Task ke VM secara langsung melalui operator
+                    seperti Bottleneck Move, Cross-VM Swap, atau Min-Min Reassign.</p>
+                </button>
+              </div>
+
+              <div class="lg:col-span-5 p-4 bg-chalk border border-clay rounded space-y-2.5">
+                <p id="burkeDetailTag" class="text-[11px] font-bold uppercase tracking-[0.1em] text-terracotta">
+                  Heuristic Space</p>
+                <h3 id="burkeDetailTitle" class="text-sm font-bold text-ink">Pemisahan Ruang Pencarian (Burke et al.)
+                </h3>
+                <p id="burkeDetailDesc" class="text-xs text-moss leading-relaxed"></p>
+                <div class="pt-2.5 border-t border-clay">
+                  <p class="text-[11px] font-semibold text-ink">Perbandingan dengan Memetic Algorithm:</p>
+                  <p id="burkeDetailContrast" class="text-xs text-moss mt-0.5 leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 3 — HYBRID 1: MEMETIC ALGORITHM CONCEPT & FORMULATION
+      ===================================================== -->
+      <section class="slide-panel" data-slide="3">
+        <div class="space-y-6">
+          <div class="border-b border-clay pb-4">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-forest mb-1">03 | Hybrid 1: Memetic
+              Algorithm</p>
+            <h2 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+              Konsep, Chromosome Encoding, &amp; Formulasi Matematis
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left: Formulation & Synergy -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="p-4 bg-limestone border border-clay rounded space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-forest">Sinergi Evolusi &amp; Local
+                  Refinement</h3>
+                <p class="text-xs text-moss leading-relaxed">
+                  Memetic Algorithm memadukan global exploration dari <span class="font-semibold text-ink">Genetic
+                    Algorithm</span> untuk menghindari jebakan local optima dengan <span
+                    class="font-semibold text-ink">Local Search</span> yang memangkas beban pada <span
+                    class="font-semibold text-ink">Bottleneck VM</span> secara presisi.
+                </p>
+              </div>
+
+              <div class="p-4 bg-chalk border border-clay rounded space-y-3">
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-moss mb-1">Integer Vector
+                    Chromosome Encoding</p>
+                  <p class="text-xs text-moss leading-relaxed mb-2">
+                    Setiap kromosom adalah vektor integer sepanjang <span class="font-semibold text-ink">n</span> task,
+                    di mana gen ke-<span class="font-semibold text-ink">i</span> menyimpan ID VM pengeksekusi
+                    T<sub>i</sub>.
+                  </p>
+                  <div class="px-3 py-2 bg-sand border border-clay rounded text-xs font-semibold text-ink tabular-nums">
+                    Chromosome = [ VM1, VM1, VM2, VM3, VM2 ]
+                  </div>
+                </div>
+
+                <div class="border-t border-clay pt-3 space-y-2.5 tabular-nums">
+                  <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-moss">Beban Eksekusi per VM</p>
+                    <p class="text-sm font-semibold text-ink mt-0.5">
+                      Load(VM<sub>j</sub>) = &Sigma;<sub>T<sub>i</sub> &isin; VM<sub>j</sub></sub> (
+                      Length(T<sub>i</sub>) / MIPS(VM<sub>j</sub>) )
+                    </p>
+                  </div>
+                  <div class="border-t border-clay pt-2.5">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-moss">Objective Function
+                      (Makespan)</p>
+                    <p class="text-sm font-semibold text-terracotta mt-0.5">
+                      Makespan = max<sub>j</sub> Load(VM<sub>j</sub>)
+                    </p>
+                  </div>
+                  <div class="border-t border-clay pt-2.5">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-moss">Fitness Function</p>
+                    <p class="text-sm font-semibold text-forest mt-0.5">
+                      Fitness = 1 / Makespan
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Interactive Chromosome Sandbox (5 Tasks x 3 Heterogeneous VMs) -->
+            <div class="lg:col-span-7 p-5 bg-limestone border border-clay rounded space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-ink">Chromosome Sandbox (5 Tasks &times; 3 Heterogeneous VMs)</h3>
+                  <p class="text-xs text-moss">Klik kotak VM mengubah alokasi VM1, VM2, atau VM3.</p>
+                </div>
+                <div class="flex gap-2">
+                  <button type="button" onclick="randomizeSandbox()"
+                    class="px-3 py-1.5 text-xs font-semibold bg-forest text-white hover:bg-[#224732] rounded transition-colors">
+                    Randomize
+                  </button>
+                  <button type="button" onclick="resetSandbox()"
+                    class="px-3 py-1.5 text-xs font-semibold bg-chalk border border-clay text-ink hover:bg-sand rounded transition-colors">
+                    Reset
+                  </button>
+                </div>
+              </div>
+
+              <!-- VM Capacity Spec Strip -->
+              <div class="grid grid-cols-3 gap-2 text-xs tabular-nums">
+                <div class="p-2.5 bg-chalk border border-clay rounded">
+                  <span class="font-bold text-ink">VM1</span>
+                  <span class="block text-[11px] text-moss">1000 MIPS (Fast)</span>
+                </div>
+                <div class="p-2.5 bg-chalk border border-clay rounded">
+                  <span class="font-bold text-ink">VM2</span>
+                  <span class="block text-[11px] text-moss">600 MIPS (Medium)</span>
+                </div>
+                <div class="p-2.5 bg-chalk border border-clay rounded">
+                  <span class="font-bold text-ink">VM3</span>
+                  <span class="block text-[11px] text-moss">400 MIPS (Slow)</span>
+                </div>
+              </div>
+
+              <!-- Clickable Genes -->
+              <div id="sandboxGenes" class="grid grid-cols-5 gap-2">
+                <!-- Rendered by JS -->
+              </div>
+
+              <!-- Live VM Load Bars -->
+              <div class="p-4 bg-chalk border border-clay rounded space-y-3">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-moss">Live Load per VM (Detik)</p>
+                <div id="sandboxBars" class="space-y-3">
+                  <!-- Rendered by JS -->
+                </div>
+              </div>
+
+              <!-- Live Metrics Summary -->
+              <div class="grid grid-cols-3 gap-3 tabular-nums">
+                <div class="p-3 bg-chalk border border-clay rounded">
+                  <p class="text-[11px] text-moss">Makespan</p>
+                  <p id="sbMakespan" class="text-lg font-bold text-terracotta mt-0.5">0.00 s</p>
+                </div>
+                <div class="p-3 bg-chalk border border-clay rounded">
+                  <p class="text-[11px] text-moss">Degree of Imbalance (DI)</p>
+                  <p id="sbDI" class="text-lg font-bold text-ink mt-0.5">0.00</p>
+                </div>
+                <div class="p-3 bg-chalk border border-clay rounded">
+                  <p class="text-[11px] text-moss">Fitness (1 / Makespan)</p>
+                  <p id="sbFitness" class="text-lg font-bold text-forest mt-0.5">0.0000</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 4 — HYBRID 1: MEMETIC CYCLE & LOCAL SEARCH OPERATORS
+      ===================================================== -->
+      <section class="slide-panel" data-slide="4">
+        <div class="space-y-5">
+          <div class="border-b border-clay pb-4">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-forest mb-1">04 | Hybrid 1: Mekanisme
+              &amp; Operator</p>
+            <h2 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+              Siklus 7 Langkah Memetic &amp; Operator Pengurai Bottleneck VM
+            </h2>
+          </div>
+
+          <!-- Interactive 7-Step Pipeline -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-semibold uppercase tracking-[0.08em] text-moss">Pipeline Memetic Algorithm</p>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="stepS4(-1)"
+                  class="px-2.5 py-1 text-xs font-medium bg-chalk border border-clay hover:bg-sand rounded text-ink">Prev
+                  Step</button>
+                <button type="button" onclick="stepS4(1)"
+                  class="px-2.5 py-1 text-xs font-semibold bg-forest text-white hover:bg-[#224732] rounded">Next
+                  Step</button>
+              </div>
+            </div>
+
+            <div id="s4Pipeline" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+              <!-- Populated by JS -->
+            </div>
+
+            <div
+              class="p-4 bg-limestone border border-clay rounded grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <div class="md:col-span-4">
+                <p id="s4StepTag" class="text-[11px] font-bold uppercase tracking-[0.1em] text-forest"></p>
+                <h3 id="s4StepTitle" class="text-base font-bold text-ink mt-0.5"></h3>
+              </div>
+              <div class="md:col-span-8 space-y-1">
+                <p id="s4StepDesc" class="text-xs sm:text-sm text-ink leading-relaxed"></p>
+                <p id="s4StepRole" class="text-xs text-moss"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Bottleneck Move vs. Swap Visualizer + Acceptance Rules -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-8 p-4 bg-chalk border border-clay rounded space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-ink">Bottleneck Move vs. Swap Visualizer (3 Heterogeneous VMs)</h3>
+                  <p class="text-[11px] text-moss">VM1 = 1000 MIPS | VM2 = 600 MIPS | VM3 = 400 MIPS</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" id="s4Mode-init" onclick="setS4Mode('init')"
+                    class="px-2.5 py-1 text-xs font-semibold rounded bg-terracotta text-white">Initial
+                    Bottleneck</button>
+                  <button type="button" id="s4Mode-move" onclick="setS4Mode('move')"
+                    class="px-2.5 py-1 text-xs font-medium rounded border border-clay bg-chalk text-ink hover:bg-sand">Apply
+                    Move</button>
+                  <button type="button" id="s4Mode-swap" onclick="setS4Mode('swap')"
+                    class="px-2.5 py-1 text-xs font-medium rounded border border-clay bg-chalk text-ink hover:bg-sand">Apply
+                    Swap</button>
+                </div>
+              </div>
+
+              <p id="s4OpNote" class="text-xs text-ink p-2.5 bg-sand border border-clay rounded"></p>
+
+              <div id="s4Bars" class="space-y-2.5">
+                <!-- Rendered by JS -->
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-clay text-xs tabular-nums">
+                <div>
+                  <span class="text-moss block text-[11px]">Makespan</span>
+                  <span id="s4MsVal" class="font-bold text-terracotta text-sm">15.0 s</span>
+                </div>
+                <div>
+                  <span class="text-moss block text-[11px]">Degree of Imbalance</span>
+                  <span id="s4DiVal" class="font-bold text-ink text-sm">0.94</span>
+                </div>
+                <div>
+                  <span class="text-moss block text-[11px]">Delta Makespan</span>
+                  <span id="s4DeltaVal" class="font-bold text-moss text-sm">Baseline</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hill Climbing Acceptance Rules Comparison -->
+            <div class="lg:col-span-4 p-4 bg-limestone border border-clay rounded space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-ink">Hill Climbing Acceptance Rules</h3>
+              <div class="p-3 bg-chalk border border-clay rounded space-y-1">
+                <p class="text-xs font-bold text-forest">First Improvement</p>
+                <p class="text-xs text-moss leading-relaxed">
+                  Langsung menerima tetangga pertama yang menurunkan Makespan. Konsumsi Fitness Evaluation jauh lebih
+                  hemat dan cocok untuk Equal FE Budget ketat.
+                </p>
+              </div>
+              <div class="p-3 bg-chalk border border-clay rounded space-y-1">
+                <p class="text-xs font-bold text-terracotta">Best Improvement</p>
+                <p class="text-xs text-moss leading-relaxed">
+                  Mengevaluasi seluruh kombinasi Neighborhood Move/Swap pada Bottleneck VM lalu memilih penurunan
+                  Makespan terbesar. Lebih teliti tetapi mahal FE.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 5 — HYBRID 1: TOY EXAMPLE & FE BUDGET TRADE-OFF
+      ===================================================== -->
+      <section class="slide-panel" data-slide="5">
+        <div class="space-y-5">
+          <div class="border-b border-clay pb-4">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-forest mb-1">05 | Hybrid 1: Toy Example
+              &amp; Trade-Off</p>
+            <h2 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+              Simulasi Memetic &amp; Risiko Overhead Fitness Evaluation
+            </h2>
+          </div>
+
+          <!-- Top: Toy Example Interactive Gantt Chart -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-4 space-y-3">
+              <p class="text-xs text-moss leading-relaxed">
+                <span class="font-semibold text-ink">Toy Example (4 Tasks &times; 2 VMs):</span> VM1 2&times; lebih
+                cepat dari VM2. Durasi eksekusi (VM1 / VM2): T1 (4s/8s), T2 (5s/10s), T3 (3s/6s), T4 (2s/4s).
+              </p>
+              <div class="space-y-2">
+                <button type="button" id="s5Preset-before" onclick="setS5Toy('before')"
+                  class="w-full text-left p-3 rounded border border-terracotta bg-terrasoft transition-colors">
+                  <p class="text-xs font-bold text-terracotta">1. Before Local Search [VM1, VM1, VM1, VM2]</p>
+                  <p class="text-[11px] text-ink tabular-nums mt-0.5">VM1 = 12s, VM2 = 4s | Makespan = 12.0s | DI = 1.00
+                  </p>
+                </button>
+                <button type="button" id="s5Preset-moveT3" onclick="setS5Toy('moveT3')"
+                  class="w-full text-left p-3 rounded border border-clay bg-chalk hover:bg-sand transition-colors">
+                  <p class="text-xs font-bold text-forest">2. Move T3 to VM2 [VM1, VM1, VM2, VM2]</p>
+                  <p class="text-[11px] text-moss tabular-nums mt-0.5">VM1 = 9s, VM2 = 10s | Makespan = 10.0s (-16.67%)
+                    | DI = 0.11</p>
+                </button>
+                <button type="button" id="s5Preset-moveT1" onclick="setS5Toy('moveT1')"
+                  class="w-full text-left p-3 rounded border border-clay bg-chalk hover:bg-sand transition-colors">
+                  <p class="text-xs font-bold text-ink">3. Move T1 to VM2 [VM2, VM1, VM1, VM2]</p>
+                  <p class="text-[11px] text-moss tabular-nums mt-0.5">VM1 = 8s, VM2 = 12s | Makespan = 12.0s (0.00%) |
+                    DI = 0.40</p>
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-8 p-4 bg-limestone border border-clay rounded space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-ink">Interactive Gantt Chart (4 Tasks
+                  &times; 2 VMs)</h3>
+                <span id="s5GanttSummary" class="text-xs font-semibold text-terracotta tabular-nums">Makespan = 12.0 s |
+                  DI = 1.00</span>
+              </div>
+              <div id="s5GanttSvg" class="bg-chalk border border-clay rounded p-3">
+                <!-- SVG rendered by JS -->
+              </div>
+              <p id="s5ToyInsight" class="text-xs text-moss leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Bottom: Partial vs. Full Memetic FE Calculator -->
+          <div class="p-4 bg-chalk border border-clay rounded space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-clay pb-3">
+              <div>
+                <h3 class="text-sm font-bold text-ink">Partial vs. Full Memetic Fitness Evaluation (FE) Calculator</h3>
+                <p class="text-xs text-moss">
+                  Referensi modul: GA+Seed membutuhkan sekitar 372 FE, sedangkan Full Memetic mencapai 12,929 FE.
+                  Partial Memetic membatasi Local Search pada top-k elite.
+                </p>
+              </div>
+              <p id="s5SavingsLabel" class="text-xs font-bold text-forest tabular-nums shrink-0"></p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+              <div class="lg:col-span-5 space-y-3.5 p-3.5 bg-limestone border border-clay rounded">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <label for="s5RatioSlider" class="font-semibold text-ink">Local Search Ratio (% Populasi)</label>
+                    <span id="s5RatioVal" class="font-bold text-forest tabular-nums">20%</span>
+                  </div>
+                  <input id="s5RatioSlider" type="range" min="10" max="100" step="10" value="20" class="earth-range"
+                    oninput="updateS5Calculator()" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <label for="s5StepsSlider" class="font-semibold text-ink">Local Search Steps per Individual</label>
+                    <span id="s5StepsVal" class="font-bold text-forest tabular-nums">4 steps</span>
+                  </div>
+                  <input id="s5StepsSlider" type="range" min="1" max="20" step="1" value="4" class="earth-range"
+                    oninput="updateS5Calculator()" />
+                </div>
+                <p class="text-[11px] text-moss tabular-nums">
+                  Basis perhitungan: Populasi = 30 individu, 40 generasi, estimasi 1.08 FE tambahan per step uji
+                  tetangga.
+                </p>
+              </div>
+
+              <div class="lg:col-span-7 space-y-3 tabular-nums">
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="p-3 bg-limestone border border-clay rounded">
+                    <p class="text-[11px] text-moss">Estimasi FE per Generasi</p>
+                    <p id="s5FePerGen" class="text-base font-bold text-ink mt-0.5">0 FE</p>
+                  </div>
+                  <div class="p-3 bg-forestsoft border border-clay rounded">
+                    <p class="text-[11px] text-forest">Total FE (40 Generasi)</p>
+                    <p id="s5FeTotal" class="text-base font-bold text-forest mt-0.5">0 FE</p>
+                  </div>
+                </div>
+
+                <div class="space-y-2 text-xs">
+                  <div>
+                    <div class="flex justify-between mb-1">
+                      <span class="text-moss">GA + Seed Benchmark (Modul)</span>
+                      <span class="font-semibold text-ink">372 FE</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-sand rounded-sm overflow-hidden">
+                      <div class="h-full bg-slate" style="width: 2.9%;"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-1">
+                      <span class="font-semibold text-forest">Konfigurasi Memetic Saat Ini</span>
+                      <span id="s5BarFeText" class="font-bold text-forest">0 FE</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-sand rounded-sm overflow-hidden">
+                      <div id="s5BarFeFill" class="h-full bg-forest transition-all duration-150" style="width: 15%;">
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-1">
+                      <span class="text-terracotta">Full Memetic Benchmark (Modul)</span>
+                      <span class="font-semibold text-terracotta">12,929 FE</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-sand rounded-sm overflow-hidden">
+                      <div class="h-full bg-terracotta" style="width: 100%;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 6 — HYBRID 2: QL-HH CONCEPT & ARCHITECTURE
+      ===================================================== -->
+      <section class="slide-panel" data-slide="6">
+        <div class="space-y-6">
+          <div class="border-b border-clay pb-4">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-terracotta mb-1">06 | Hybrid 2:
+              Q-Learning Hyper-Heuristic (QL-HH)</p>
+            <h2 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+              Konsep "Heuristics to Choose Heuristics" &amp; Domain Barrier
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Interactive 2-Layer Architecture Diagram -->
+            <div class="lg:col-span-7 p-5 bg-limestone border border-clay rounded space-y-3">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-moss">
+                Arsitektur 2-Layer
+              </p>
+
+              <!-- Layer 1: Q-Learning Agent -->
+              <button type="button" id="qlBlock-agent" onclick="selectQLBlock('agent')"
+                class="w-full text-left p-4 bg-terrasoft border border-terracotta rounded transition-colors">
+                <div class="flex items-baseline justify-between gap-2">
+                  <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-terracotta">High-Level Strategy |
+                    Control Domain</p>
+                  <span class="text-[11px] font-semibold text-ink">Domain-Independent</span>
+                </div>
+                <p class="text-sm font-bold text-ink mt-1">Q-Learning Agent (Q-Table + Epsilon-Greedy Policy)</p>
+                <p class="text-xs text-moss mt-0.5">Belajar secara online memilih operator LLH paling efektif
+                  berdasarkan State dan Reward.</p>
+              </button>
+
+              <!-- Directional Labels Between Agent and Barrier -->
+              <div class="grid grid-cols-2 gap-3 text-center text-[11px] font-semibold">
+                <div class="py-1.5 bg-chalk border border-clay rounded text-forest">
+                  &uarr; State &amp; Reward Up
+                </div>
+                <div class="py-1.5 bg-chalk border border-clay rounded text-terracotta">
+                  &darr; Action Index Down
+                </div>
+              </div>
+
+              <!-- Domain Barrier -->
+              <button type="button" id="qlBlock-barrier" onclick="selectQLBlock('barrier')"
+                class="w-full text-center py-3 px-4 bg-sand border border-clay rounded hover:border-ink transition-colors">
+                <p class="text-xs font-bold uppercase tracking-[0.1em] text-ink">Domain Barrier</p>
+                <p class="text-[11px] text-moss mt-0.5">Antarmuka pemisah standar antara strategi learning dan detail
+                  infrastruktur Cloud</p>
+              </button>
+
+              <!-- Layer 2: LLH Pool (4 Clickable Operators) -->
+              <div class="space-y-2 pt-1">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-moss">Low-Level Heuristics (LLH
+                  Pool) | Problem Domain</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button type="button" id="qlBlock-llh1" onclick="selectQLBlock('llh1')"
+                    class="text-left p-3 bg-chalk border border-clay rounded hover:border-ink transition-colors">
+                    <p class="text-[11px] font-bold text-forest">LLH1</p>
+                    <p class="text-xs font-bold text-ink">Bottleneck Move</p>
+                  </button>
+                  <button type="button" id="qlBlock-llh2" onclick="selectQLBlock('llh2')"
+                    class="text-left p-3 bg-chalk border border-clay rounded hover:border-ink transition-colors">
+                    <p class="text-[11px] font-bold text-forest">LLH2</p>
+                    <p class="text-xs font-bold text-ink">Cross-VM Swap</p>
+                  </button>
+                  <button type="button" id="qlBlock-llh3" onclick="selectQLBlock('llh3')"
+                    class="text-left p-3 bg-chalk border border-clay rounded hover:border-ink transition-colors">
+                    <p class="text-[11px] font-bold text-slate">LLH3</p>
+                    <p class="text-xs font-bold text-ink">Lightest-VM Reassign / Min-Min</p>
+                  </button>
+                  <button type="button" id="qlBlock-llh4" onclick="selectQLBlock('llh4')"
+                    class="text-left p-3 bg-chalk border border-clay rounded hover:border-ink transition-colors">
+                    <p class="text-[11px] font-bold text-ochre">LLH4</p>
+                    <p class="text-xs font-bold text-ink">Random Perturbation</p>
+                  </button>
+                </div>
+
+                <!-- Schedule Evaluator -->
+                <button type="button" id="qlBlock-eval" onclick="selectQLBlock('eval')"
+                  class="w-full text-left p-3 bg-chalk border border-clay rounded hover:border-ink transition-colors">
+                  <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-slate">Evaluator &amp; FEBudgetGuard
+                  </p>
+                  <p class="text-xs font-bold text-ink mt-0.5">Schedule Evaluator (Makespan, DI, Reward Calculation)</p>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Dynamic Inspector + Core Advantage -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="p-5 bg-chalk border border-clay rounded space-y-3 min-h-[240px]">
+                <p id="qlInspectTag" class="text-[11px] font-bold uppercase tracking-[0.1em] text-terracotta"></p>
+                <h3 id="qlInspectTitle" class="text-base font-bold text-ink"></h3>
+                <p id="qlInspectDesc" class="text-xs sm:text-sm text-moss leading-relaxed"></p>
+                <div class="pt-3 border-t border-clay">
+                  <p class="text-[11px] font-semibold text-ink">Dampak Implementasi di Simulator:</p>
+                  <p id="qlInspectImpact" class="text-xs text-moss mt-1 leading-relaxed"></p>
+                </div>
+              </div>
+
+              <div class="p-4 bg-limestone border border-clay rounded space-y-2">
+                <h4 class="text-xs font-bold uppercase tracking-[0.08em] text-ink">Keunggulan Online Selection
+                  Hyper-Heuristic</h4>
+                <p class="text-xs text-moss leading-relaxed">
+                  Pemilihan operator tidak statis dan tidak bergantung pada tebakan manual peneliti. Jika pola Workload
+                  berubah, agen Q-Learning otomatis menyesuaikan bobot Q-Table ke LLH yang paling menurunkan Makespan.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 7 — HYBRID 2: MDP FORMULATION & BELLMAN EQUATION
+      ===================================================== -->
+      <section class="slide-panel" data-slide="7">
+        <div class="space-y-6">
+          <div class="border-b border-clay pb-4">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-terracotta mb-1">07 | Hybrid 2:
+              Pemodelan Matematis</p>
+            <h2 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+              Markov Decision Process (MDP) &amp; Bellman Equation
+            </h2>
+          </div>
+
+          <!-- 4-Component MDP Definition Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-4 bg-limestone border border-clay rounded space-y-1">
+              <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-terracotta">01. State (s &isin; S)</p>
+              <p class="text-xs text-ink font-semibold">Diskretisasi Degree of Imbalance</p>
+              <p class="text-xs text-moss leading-relaxed">
+                High_DI (DI &ge; 0.45), Mid_DI (0.15 &le; DI &lt; 0.45), dan Low_DI (DI &lt; 0.15).
+              </p>
+            </div>
+            <div class="p-4 bg-limestone border border-clay rounded space-y-1">
+              <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-terracotta">02. Action (a &isin; A)</p>
+              <p class="text-xs text-ink font-semibold">Pemilihan Operator LLH</p>
+              <p class="text-xs text-moss leading-relaxed">
+                Memilih satu operator dari LLH Pool: Move, Swap, Lightest-VM Reassign, atau Perturb.
+              </p>
+            </div>
+            <div class="p-4 bg-limestone border border-clay rounded space-y-1">
+              <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-terracotta">03. Reward (r<sub>t</sub>)
+              </p>
+              <p class="text-xs text-ink font-semibold tabular-nums">r<sub>t</sub> = Makespan<sub>old</sub> -
+                Makespan<sub>new</sub></p>
+              <p class="text-xs text-moss leading-relaxed">
+                Bernilai positif jika Makespan turun, negatif jika memburuk atau stagnan.
+              </p>
+            </div>
+            <div class="p-4 bg-limestone border border-clay rounded space-y-1">
+              <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-terracotta">04. Policy (&epsilon;-Greedy)
+              </p>
+              <p class="text-xs text-ink font-semibold">Exploration vs. Exploitation</p>
+              <p class="text-xs text-moss leading-relaxed">
+                Peluang &epsilon; memilih LLH acak; peluang 1-&epsilon; memilih argmax Q(s,a) dengan epsilon decay.
+              </p>
+            </div>
+          </div>
+
+          <!-- Interactive Bellman Formula Explorer -->
+          <div class="p-5 bg-chalk border border-clay rounded space-y-5">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-moss mb-2.5">
+                Interactive Bellman Formula Explorer (Klik simbol untuk membaca penjelasan perannya)
+              </p>
+              <div
+                class="p-4 bg-limestone border border-clay rounded flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-base sm:text-xl font-bold text-ink tabular-nums">
+                <button type="button" id="sym-qsa" onclick="selectBellmanSymbol('qsa')"
+                  class="px-2.5 py-1 rounded border border-terracotta bg-terrasoft text-terracotta transition-colors">Q(s,
+                  a)</button>
+                <span>&larr;</span>
+                <button type="button" onclick="selectBellmanSymbol('qsa')"
+                  class="px-2 py-1 rounded border border-clay bg-chalk hover:bg-sand transition-colors">Q(s, a)</button>
+                <span>+</span>
+                <button type="button" id="sym-alpha" onclick="selectBellmanSymbol('alpha')"
+                  class="px-2.5 py-1 rounded border border-clay bg-chalk hover:bg-sand transition-colors">&alpha;</button>
+                <span>[</span>
+                <button type="button" id="sym-reward" onclick="selectBellmanSymbol('reward')"
+                  class="px-2.5 py-1 rounded border border-clay bg-chalk hover:bg-sand transition-colors">r</button>
+                <span>+</span>
+                <button type="button" id="sym-gamma" onclick="selectBellmanSymbol('gamma')"
+                  class="px-2.5 py-1 rounded border border-clay bg-chalk hover:bg-sand transition-colors">&gamma;</button>
+                <button type="button" id="sym-maxq" onclick="selectBellmanSymbol('maxq')"
+                  class="px-2.5 py-1 rounded border border-clay bg-chalk hover:bg-sand transition-colors">max<sub>a'</sub>
+                  Q(s', a')</button>
+                <span>&minus;</span>
+                <span>Q(s, a) ]</span>
+                <span class="ml-2 text-xs font-normal text-moss">|</span>
+                <button type="button" id="sym-eps" onclick="selectBellmanSymbol('eps')"
+                  class="px-2.5 py-1 rounded border border-clay bg-chalk hover:bg-sand text-sm transition-colors">&epsilon;-Greedy</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <!-- Symbol Explanation -->
+              <div class="lg:col-span-6 p-4 bg-limestone border border-clay rounded space-y-2 min-h-[155px]">
+                <p id="bellmanSymName" class="text-xs font-bold uppercase tracking-[0.08em] text-terracotta"></p>
+                <p id="bellmanSymDesc" class="text-xs sm:text-sm text-ink leading-relaxed"></p>
+                <p id="bellmanSymTip" class="text-xs text-moss pt-2 border-t border-clay"></p>
+              </div>
+
+              <!-- Live Alpha & Gamma Sensitivity Simulator -->
+              <div class="lg:col-span-6 p-4 bg-limestone border border-clay rounded space-y-3 tabular-nums">
+                <p class="text-xs font-bold uppercase tracking-[0.08em] text-ink">Simulasi Sensitivitas &alpha; &amp;
+                  &gamma;</p>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <div class="flex justify-between text-xs mb-1">
+                      <label for="s7AlphaSlider" class="font-semibold text-ink">Learning Rate (&alpha;)</label>
+                      <span id="s7AlphaVal" class="font-bold text-terracotta">0.50</span>
+                    </div>
+                    <input id="s7AlphaSlider" type="range" min="0.1" max="0.9" step="0.05" value="0.5"
+                      class="earth-range earth-range-terra" oninput="updateS7BellmanCalc()" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs mb-1">
+                      <label for="s7GammaSlider" class="font-semibold text-ink">Discount Factor (&gamma;)</label>
+                      <span id="s7GammaVal" class="font-bold text-terracotta">0.80</span>
+                    </div>
+                    <input id="s7GammaSlider" type="range" min="0.1" max="0.95" step="0.05" value="0.8"
+                      class="earth-range earth-range-terra" oninput="updateS7BellmanCalc()" />
+                  </div>
+                </div>
+                <div class="p-3 bg-chalk border border-clay rounded text-xs space-y-1">
+                  <p class="text-moss">Contoh: Q<sub>old</sub> = 0.40, r = +2.00, max Q(s',a') = 1.00</p>
+                  <p id="s7CalcFormula" class="font-semibold text-ink"></p>
+                  <p id="s7CalcResult" class="text-sm font-bold text-forest"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 8 — HYBRID 2: EXECUTION FLOW & INTERACTIVE Q-TABLE STEPPER
+      ===================================================== -->
+      <section class="slide-panel" data-slide="8">
+        <div class="space-y-5">
+          <div class="border-b border-clay pb-4">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-terracotta mb-1">08 | Hybrid 2: Siklus
+              Eksekusi &amp; Toy Example</p>
+            <h2 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+              Alur 6 Langkah QL-HH &amp; Interactive Q-Table Bellman Stepper
+            </h2>
+          </div>
+
+          <!-- 6-Step Execution Flow -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            <div class="p-3 bg-limestone border border-clay rounded">
+              <p class="text-[11px] font-bold text-terracotta tabular-nums">01</p>
+              <p class="text-xs font-bold text-ink mt-0.5">Init Schedule &amp; Q=0</p>
+              <p class="text-[11px] text-moss mt-0.5">Bangun jadwal awal dan nolkan seluruh sel Q-Table.</p>
+            </div>
+            <div class="p-3 bg-limestone border border-clay rounded">
+              <p class="text-[11px] font-bold text-terracotta tabular-nums">02</p>
+              <p class="text-xs font-bold text-ink mt-0.5">Observe State s</p>
+              <p class="text-[11px] text-moss mt-0.5">Klasifikasikan kondisi DI ke High_DI, Mid_DI, atau Low_DI.</p>
+            </div>
+            <div class="p-3 bg-limestone border border-clay rounded">
+              <p class="text-[11px] font-bold text-terracotta tabular-nums">03</p>
+              <p class="text-xs font-bold text-ink mt-0.5">Select LLH (&epsilon;-Greedy)</p>
+              <p class="text-[11px] text-moss mt-0.5">Pilih operator dari LLH Pool secara adaptif.</p>
+            </div>
+            <div class="p-3 bg-limestone border border-clay rounded">
+              <p class="text-[11px] font-bold text-terracotta tabular-nums">04</p>
+              <p class="text-xs font-bold text-ink mt-0.5">Execute &amp; Eval FE</p>
+              <p class="text-[11px] text-moss mt-0.5">Terapkan operator lalu ukur Makespan kandidat.</p>
+            </div>
+            <div class="p-3 bg-limestone border border-clay rounded">
+              <p class="text-[11px] font-bold text-terracotta tabular-nums">05</p>
+              <p class="text-xs font-bold text-ink mt-0.5">Bellman Update</p>
+              <p class="text-[11px] text-moss mt-0.5">Hitung Reward r, amati s', lalu update Q(s, a).</p>
+            </div>
+            <div class="p-3 bg-limestone border border-clay rounded">
+              <p class="text-[11px] font-bold text-terracotta tabular-nums">06</p>
+              <p class="text-xs font-bold text-ink mt-0.5">Move Acceptance</p>
+              <p class="text-[11px] text-moss mt-0.5">Terima perbaikan dan ulangi hingga budget FE habis.</p>
+            </div>
+          </div>
+
+          <!-- Interactive Q-Table Stepper -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-5 p-4 bg-limestone border border-clay rounded space-y-3">
+              <div>
+                <h3 class="text-sm font-bold text-ink">Kontrol Simulasi Update Q-Table</h3>
+                <p class="text-xs text-moss mt-0.5 tabular-nums">
+                  Kasus identik Slide 5: Makespan awal = 12.0s, DI = 1.00 (State = High_DI), &alpha; = 0.5, &gamma; =
+                  0.8.
+                </p>
+              </div>
+              <div class="space-y-2">
+                <button type="button" onclick="runQStep(1)"
+                  class="w-full text-left px-3.5 py-2.5 text-xs font-semibold bg-forest text-white hover:bg-[#224732] rounded transition-colors">
+                  Step 1: Action Move (12s &rarr; 10s, r = +2.0)
+                </button>
+                <button type="button" onclick="runQStep(2)"
+                  class="w-full text-left px-3.5 py-2.5 text-xs font-semibold bg-terracotta text-white hover:bg-[#8B4023] rounded transition-colors">
+                  Contrast: Action Perturb (12s &rarr; 14s, r = -2.0)
+                </button>
+                <button type="button" onclick="runQStep(3)"
+                  class="w-full text-left px-3.5 py-2.5 text-xs font-semibold bg-slate text-white hover:bg-[#355156] rounded transition-colors">
+                  Step 2: Follow-up Move (11s &rarr; 9.5s, r = +1.5, max Q' = 0.50)
+                </button>
+                <button type="button" onclick="resetQStepper()"
+                  class="w-full text-center px-3.5 py-2 text-xs font-semibold bg-chalk border border-clay text-ink hover:bg-sand rounded transition-colors">
+                  Reset Q-Table ke 0.00
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-3.5">
+              <!-- Live 3x3 Q-Table -->
+              <div class="border border-clay rounded overflow-hidden bg-chalk">
+                <table class="w-full text-left border-collapse text-xs tabular-nums">
+                  <thead>
+                    <tr class="bg-sand border-b border-clay text-ink">
+                      <th class="py-2.5 px-3 font-bold">State \ Action (LLH)</th>
+                      <th class="py-2.5 px-3 font-bold text-right">Move</th>
+                      <th class="py-2.5 px-3 font-bold text-right">Swap</th>
+                      <th class="py-2.5 px-3 font-bold text-right">Perturb</th>
+                    </tr>
+                  </thead>
+                  <tbody id="s8QTableBody" class="divide-y divide-clay">
+                    <!-- Rendered by JS -->
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Substituted Bellman Formula Output -->
+              <div class="p-4 bg-limestone border border-clay rounded space-y-1.5 tabular-nums">
+                <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-moss">Substitusi Persamaan Bellman</p>
+                <p id="s8FormulaStep" class="text-xs sm:text-sm font-semibold text-ink"></p>
+                <p id="s8FormulaInsight" class="text-xs text-moss leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 9 — THEORETICAL & ARCHITECTURAL COMPARISON
+      ===================================================== -->
+      <section class="slide-panel" data-slide="9">
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-clay pb-4">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-moss mb-1">09 | Komparasi Teoretis
+                &amp; Arsitektural</p>
+              <h2 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+                Memetic Algorithm vs. Q-Learning Hyper-Heuristic
+              </h2>
+            </div>
+            <!-- Interactive Category Filter -->
+            <div class="flex flex-wrap gap-1.5 shrink-0">
+              <button type="button" id="s9Filt-all" onclick="filterS9Table('all')"
+                class="px-3 py-1.5 text-xs font-semibold rounded bg-ink text-white">All</button>
+              <button type="button" id="s9Filt-arch" onclick="filterS9Table('arch')"
+                class="px-3 py-1.5 text-xs font-medium rounded border border-clay bg-chalk text-moss hover:text-ink">Architecture</button>
+              <button type="button" id="s9Filt-fe" onclick="filterS9Table('fe')"
+                class="px-3 py-1.5 text-xs font-medium rounded border border-clay bg-chalk text-moss hover:text-ink">Compute
+                &amp; FE</button>
+              <button type="button" id="s9Filt-adapt" onclick="filterS9Table('adapt')"
+                class="px-3 py-1.5 text-xs font-medium rounded border border-clay bg-chalk text-moss hover:text-ink">Adaptability</button>
+            </div>
+          </div>
+
+          <!-- 8-Row Interactive Comparison Table -->
+          <div class="border border-clay rounded overflow-x-auto bg-chalk">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-clay">
+                  <th class="py-2.5 px-3.5 bg-sand font-bold text-ink w-[22%]">Dimensi</th>
+                  <th class="py-2.5 px-3.5 bg-forestsoft font-bold text-forest w-[39%]">Hybrid 1: Memetic Algorithm</th>
+                  <th class="py-2.5 px-3.5 bg-terrasoft font-bold text-terracotta w-[39%]">Hybrid 2: QL-HH</th>
+                </tr>
+              </thead>
+              <tbody id="s9CompBody" class="divide-y divide-clay text-xs">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Dedicated Impact Analysis Panel (Uniform 1px border, NO left accent border) -->
+          <div class="p-4 bg-limestone border border-clay rounded space-y-1">
+            <p id="s9ImpactHeader" class="text-[11px] font-bold uppercase tracking-[0.1em] text-forest">
+              Dampak pada Cloud Task Scheduling (Klik baris tabel di atas untuk mengganti fokus analisis)
+            </p>
+            <p id="s9ImpactText" class="text-xs sm:text-sm text-ink leading-relaxed"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 10 — SIMULATOR IMPLEMENTATION COMPARISON
+      ===================================================== -->
+      <section class="slide-panel" data-slide="10">
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-clay pb-4">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-moss mb-1">10 | Komparasi
+                Implementasi Kode</p>
+              <h2 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+                Arsitektur Kode &amp; Fair Evaluation Foundation di Simulator
+              </h2>
+            </div>
+            <div class="inline-flex border border-clay rounded bg-sand p-1 shrink-0">
+              <button type="button" id="s10Tab-init" onclick="switchS10Code('init')"
+                class="px-3 py-1.5 text-xs font-semibold rounded bg-chalk text-ink border border-clay">01. Data
+                Structures &amp; Init</button>
+              <button type="button" id="s10Tab-loop" onclick="switchS10Code('loop')"
+                class="px-3 py-1.5 text-xs font-medium rounded text-moss hover:text-ink">02. Core Iteration
+                Loop</button>
+              <button type="button" id="s10Tab-guard" onclick="switchS10Code('guard')"
+                class="px-3 py-1.5 text-xs font-medium rounded text-moss hover:text-ink">03. FE Budget Guard &amp;
+                Complexity</button>
+            </div>
+          </div>
+
+          <!-- Shared Fair Evaluation Foundation Banner -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 bg-limestone border border-clay rounded">
+              <p class="font-bold text-ink mb-0.5">Shared Input: ETC Matrix (Expected Time to Compute)</p>
+              <p class="text-moss leading-relaxed">
+                Kedua algoritma membaca matriks ETC[i][j] = Length(T<sub>i</sub>) / MIPS(VM<sub>j</sub>) yang identik
+                dari dataset Minggu 3 agar evaluasi 100% setara.
+              </p>
+            </div>
+            <div class="p-3.5 bg-limestone border border-clay rounded">
+              <p class="font-bold text-ink mb-0.5">Shared Wrapper: Unified FEBudgetGuard</p>
+              <p class="text-moss leading-relaxed">
+                Seluruh perhitungan Makespan wajib melewati objek FEBudgetGuard tunggal sehingga konsumsi Fitness
+                Evaluation dicatat presisi dan berhenti tepat pada batas limit.
+              </p>
+            </div>
+          </div>
+
+          <!-- Side-by-Side Pseudocode Viewer -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Left: Memetic Algorithm -->
+            <div class="border border-clay rounded overflow-hidden bg-chalk flex flex-col">
+              <div class="px-4 py-2.5 bg-forest text-white flex items-center justify-between">
+                <span class="text-xs font-bold">Hybrid 1: Memetic Algorithm (GA + Partial Local Search)</span>
+                <span id="s10LeftSub" class="text-[11px] opacity-90">Solution Space</span>
+              </div>
+              <pre id="s10CodeLeft"
+                class="code-block p-4 text-[11.5px] leading-relaxed text-ink bg-limestone overflow-x-auto flex-1 m-0"></pre>
+              <div class="px-4 py-2.5 bg-chalk border-t border-clay text-[11px] text-moss">
+                <span class="font-semibold text-ink">Catatan implementasi:</span> <span id="s10NoteLeft"></span>
+              </div>
+            </div>
+
+            <!-- Right: QL-HH -->
+            <div class="border border-clay rounded overflow-hidden bg-chalk flex flex-col">
+              <div class="px-4 py-2.5 bg-terracotta text-white flex items-center justify-between">
+                <span class="text-xs font-bold">Hybrid 2: Q-Learning Hyper-Heuristic (QL-HH)</span>
+                <span id="s10RightSub" class="text-[11px] opacity-90">Heuristic Space</span>
+              </div>
+              <pre id="s10CodeRight"
+                class="code-block p-4 text-[11.5px] leading-relaxed text-ink bg-limestone overflow-x-auto flex-1 m-0"></pre>
+              <div class="px-4 py-2.5 bg-chalk border-t border-clay text-[11px] text-moss">
+                <span class="font-semibold text-ink">Catatan implementasi:</span> <span id="s10NoteRight"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 11 — FAIR EVALUATION PROTOCOL & LIVE COMPARISON LAB
+      ===================================================== -->
+      <section class="slide-panel" data-slide="11">
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-clay pb-3">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-forest mb-1">11 | Empirical Lab &amp;
+                Fair Evaluation Protocol</p>
+              <h2 class="text-xl sm:text-2xl font-bold text-ink tracking-tight">
+                Live Comparison Simulator: Min-Min vs. Pure GA vs. Memetic vs. QL-HH
+              </h2>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button type="button" onclick="runSingleLab()"
+                class="px-3.5 py-2 text-xs font-semibold bg-forest text-white hover:bg-[#224732] rounded transition-colors">
+                Run Single Experiment
+              </button>
+              <button type="button" onclick="runAblation10xLab()"
+                class="px-3.5 py-2 text-xs font-semibold bg-terracotta text-white hover:bg-[#8B4023] rounded transition-colors">
+                Run 10x Ablation (Mean &plusmn; Std)
+              </button>
+            </div>
+          </div>
+
+          <!-- Controls Panel -->
+          <div
+            class="p-3.5 bg-limestone border border-clay rounded grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="labTasks" class="font-semibold text-ink">Tasks</label>
+                <span id="labTasksVal" class="font-bold text-forest tabular-nums">40</span>
+              </div>
+              <input id="labTasks" type="range" min="20" max="80" step="5" value="40" class="earth-range"
+                oninput="syncLabLabels()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="labVms" class="font-semibold text-ink">Heterogeneous VMs</label>
+                <span id="labVmsVal" class="font-bold text-forest tabular-nums">5</span>
+              </div>
+              <input id="labVms" type="range" min="3" max="8" step="1" value="5" class="earth-range"
+                oninput="syncLabLabels()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="labBudget" class="font-semibold text-ink">Equal FE Budget</label>
+                <span id="labBudgetVal" class="font-bold text-terracotta tabular-nums">800 FE</span>
+              </div>
+              <input id="labBudget" type="range" min="300" max="2400" step="100" value="800"
+                class="earth-range earth-range-terra" oninput="syncLabLabels()" />
+            </div>
+            <div>
+              <label for="labPattern" class="block text-xs font-semibold text-ink mb-1">Workload Pattern</label>
+              <select id="labPattern" onchange="runSingleLab()"
+                class="w-full px-2.5 py-1.5 text-xs font-medium bg-chalk border border-clay rounded text-ink">
+                <option value="balanced" selected>Balanced</option>
+                <option value="heavy">Heavy-Tail</option>
+                <option value="hetero">High Heterogeneity</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Experiment Status / Win Rate Strip (Uniform 1px border, NO left accent border) -->
+          <div id="labStatusBanner"
+            class="px-3.5 py-2.5 bg-sand border border-clay rounded text-xs text-ink tabular-nums">
+            Mempersiapkan eksperimen...
+          </div>
+
+          <!-- Visualizations Grid: Convergence Curve + Sub-Tabs (Gantt / Q-Table & LLH) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Left: SVG Convergence Curve -->
+            <div class="lg:col-span-6 p-4 bg-chalk border border-clay rounded space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-xs font-bold uppercase tracking-[0.06em] text-ink">Convergence Curve (Best Makespan vs.
+                  FE)</h3>
+                <!-- Flat line swatches only (ZERO circles or badges) -->
+                <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-ink">
+                  <span class="inline-flex items-center gap-1.5"><span
+                      class="inline-block w-4 h-[2px] bg-forest"></span>Memetic</span>
+                  <span class="inline-flex items-center gap-1.5"><span
+                      class="inline-block w-4 h-[2px] bg-terracotta"></span>QL-HH</span>
+                  <span class="inline-flex items-center gap-1.5"><span
+                      class="inline-block w-4 h-[2px] bg-ochre"></span>Pure GA</span>
+                  <span class="inline-flex items-center gap-1.5"><span
+                      class="inline-block w-4 h-0 border-t-2 border-dashed border-slate"></span>Min-Min</span>
+                </div>
+              </div>
+              <div id="labConvergenceSvg" class="w-full"></div>
+            </div>
+
+            <!-- Right: Visual Sub-Tabs -->
+            <div class="lg:col-span-6 p-4 bg-chalk border border-clay rounded space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-clay pb-2">
+                <div class="inline-flex border border-clay rounded bg-sand p-0.5">
+                  <button type="button" id="labSubBtn-gantt" onclick="switchLabSubTab('gantt')"
+                    class="px-2.5 py-1 text-[11px] font-semibold rounded bg-chalk text-ink border border-clay">
+                    Gantt / VM Load Comparison
+                  </button>
+                  <button type="button" id="labSubBtn-qtable" onclick="switchLabSubTab('qtable')"
+                    class="px-2.5 py-1 text-[11px] font-medium rounded text-moss hover:text-ink">
+                    QL-HH Q-Table &amp; LLH Usage
+                  </button>
+                </div>
+                <span id="labSubCaption" class="text-[11px] text-moss tabular-nums">Perbandingan Load per VM</span>
+              </div>
+
+              <!-- Sub-tab 1: Gantt / VM Load Comparison (Memetic vs QL-HH) -->
+              <div id="labSubPanel-gantt" class="space-y-3"></div>
+
+              <!-- Sub-tab 2: QL-HH Q-Table & LLH Usage -->
+              <div id="labSubPanel-qtable" class="hidden space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- Complete 6-Metric + FEs Used Table -->
+          <div class="border border-clay rounded overflow-x-auto bg-chalk">
+            <table class="w-full text-left border-collapse text-xs tabular-nums">
+              <thead>
+                <tr class="bg-sand border-b border-clay text-ink">
+                  <th class="py-2 px-3 font-bold">Algorithm</th>
+                  <th class="py-2 px-3 font-bold text-right">Makespan (s)</th>
+                  <th class="py-2 px-3 font-bold text-right">Avg Waiting Time (s)</th>
+                  <th class="py-2 px-3 font-bold text-right">DI</th>
+                  <th class="py-2 px-3 font-bold text-right">ARU (%)</th>
+                  <th class="py-2 px-3 font-bold text-right">Est. Cost ($)</th>
+                  <th class="py-2 px-3 font-bold text-right">Scheduling Overhead (ms)</th>
+                  <th class="py-2 px-3 font-bold text-right">FEs Used</th>
+                </tr>
+              </thead>
+              <tbody id="labMetricsBody" class="divide-y divide-clay">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SLIDE 12 — SYNTHESIS, DECISION GUIDE, & REFERENCES
+      ===================================================== -->
+      <section class="slide-panel" data-slide="12">
+        <div class="space-y-5">
+          <div class="border-b border-clay pb-4">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-moss mb-1">12 | Synthesis &amp;
+              References</p>
+            <h2 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
+              Kesimpulan &amp; Referensi
+            </h2>
+          </div>
+
+          <!-- Synthesis Two-Column Summary -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 bg-forestsoft border border-clay rounded space-y-1.5">
+              <p class="text-xs font-bold uppercase tracking-[0.08em] text-forest">Kapan Memilih Memetic Algorithm
+                (Hybrid 1)</p>
+              <p class="text-xs text-ink leading-relaxed">
+                Ideal untuk skenario static offline batch dengan Equal FE Budget menengah hingga besar. Kombinasi
+                populasi GA dan Partial Local Search memberikan kualitas Makespan sangat rendah saat prioritas utama
+                adalah optimalitas jadwal.
+              </p>
+            </div>
+            <div class="p-4 bg-terrasoft border border-clay rounded space-y-1.5">
+              <p class="text-xs font-bold uppercase tracking-[0.08em] text-terracotta">Kapan Memilih Q-Learning
+                Hyper-Heuristic (Hybrid 2)</p>
+              <p class="text-xs text-ink leading-relaxed">
+                Ideal untuk Workload dinamis dan heterogen serta budget evaluasi ketat. Domain Barrier menjadikan
+                arsitektur modular, mudah diperluas dengan LLH baru, dan menghasilkan Scheduling Overhead lebih ringan.
+              </p>
+            </div>
+          </div>
+
+          <!-- Interactive Scenario Decision Helper -->
+          <div class="p-4 bg-limestone border border-clay rounded space-y-3.5">
+            <p class="text-xs font-bold uppercase tracking-[0.08em] text-ink">Interactive Scenario Decision Helper</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="p-3 bg-chalk border border-clay rounded space-y-2">
+                <p class="text-[11px] font-semibold text-moss uppercase tracking-wider">1. FE Budget</p>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" id="dec-fe-tight" onclick="setDecision('fe','tight')"
+                    class="py-1.5 px-2 text-xs font-semibold rounded border border-clay bg-chalk text-moss">Tight</button>
+                  <button type="button" id="dec-fe-generous" onclick="setDecision('fe','generous')"
+                    class="py-1.5 px-2 text-xs font-semibold rounded bg-forest text-white">Generous</button>
+                </div>
+              </div>
+              <div class="p-3 bg-chalk border border-clay rounded space-y-2">
+                <p class="text-[11px] font-semibold text-moss uppercase tracking-wider">2. Workload Pattern</p>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" id="dec-wl-static" onclick="setDecision('wl','static')"
+                    class="py-1.5 px-2 text-xs font-semibold rounded bg-forest text-white">Static Batch</button>
+                  <button type="button" id="dec-wl-dynamic" onclick="setDecision('wl','dynamic')"
+                    class="py-1.5 px-2 text-xs font-semibold rounded border border-clay bg-chalk text-moss">Dynamic
+                    Hetero</button>
+                </div>
+              </div>
+              <div class="p-3 bg-chalk border border-clay rounded space-y-2">
+                <p class="text-[11px] font-semibold text-moss uppercase tracking-wider">3. Primary Priority</p>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" id="dec-pr-makespan" onclick="setDecision('pr','makespan')"
+                    class="py-1.5 px-2 text-xs font-semibold rounded bg-forest text-white">Lowest Makespan</button>
+                  <button type="button" id="dec-pr-modular" onclick="setDecision('pr','modular')"
+                    class="py-1.5 px-2 text-xs font-semibold rounded border border-clay bg-chalk text-moss">Modularity /
+                    Low OH</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="decisionOutputBox"
+              class="p-3.5 bg-chalk border border-clay rounded flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-moss">Rekomendasi Skenario</p>
+                <p id="decResultTitle" class="text-sm font-bold text-forest mt-0.5"></p>
+                <p id="decResultReason" class="text-xs text-moss mt-0.5 leading-relaxed"></p>
+              </div>
+              <button type="button" onclick="goToSlide(11)"
+                class="px-3.5 py-2 text-xs font-semibold bg-ink text-white hover:bg-[#313D35] rounded shrink-0 transition-colors">
+                Uji di Live Lab
+              </button>
+            </div>
+          </div>
+
+          <!-- Verified Scientific References (7 Papers) + Copy Citations -->
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-ink">Scientific References (7 Verified
+                Papers)</h3>
+              <div class="flex items-center gap-2">
+                <span id="copyConfirmMsg" class="text-xs font-semibold text-forest hidden">Seluruh sitasi berhasil
+                  disalin ke clipboard.</span>
+                <button type="button" onclick="copyAllCitations()"
+                  class="px-3 py-1.5 text-xs font-semibold bg-chalk border border-ink text-ink hover:bg-sand rounded transition-colors">
+                  Copy Citations
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-[11.5px] leading-relaxed">
+              <!-- Hybrid 1 Papers -->
+              <div class="p-3.5 bg-chalk border border-clay rounded space-y-2">
+                <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-forest border-b border-clay pb-1.5">
+                  Hybrid 1: Memetic Algorithm
+                </p>
+                <ol class="space-y-2 text-ink">
+                  <li>
+                    <span class="font-bold text-forest tabular-nums">01.</span>
+                    <span class="font-semibold">Keshanchi, B., &amp; Navimipour, N. J. (2016).</span>
+                    <em>Priority-Based Task Scheduling in the Cloud Systems Using a Memetic Algorithm.</em>
+                    Journal of Circuits, Systems and Computers, 25(10), 1650119.
+                  </li>
+                  <li>
+                    <span class="font-bold text-forest tabular-nums">02.</span>
+                    <span class="font-semibold">Zhang, Y., Tong, F., Li, C., &amp; Xu, Y. (2021).</span>
+                    <em>Bi-Objective Workflow Scheduling on Heterogeneous Computing Systems Using a Memetic
+                      Algorithm.</em>
+                    Electronics (MDPI), 10(2), 209.
+                  </li>
+                  <li>
+                    <span class="font-bold text-forest tabular-nums">03.</span>
+                    <span class="font-semibold">Sandhya, C., Alphonsa, M., Biksham, V., Roy, T. L. D., &amp; Medishetti,
+                      S. K. (2026).</span>
+                    <em>Energy and Carbon Emission Aware Task Scheduling in Cloud Computing Using Memetic Optimization
+                      Framework.</em>
+                    IJISA, 18(4), 73–96.
+                  </li>
+                </ol>
+              </div>
+
+              <!-- Hybrid 2 Papers -->
+              <div class="p-3.5 bg-chalk border border-clay rounded space-y-2">
+                <p
+                  class="text-[11px] font-bold uppercase tracking-[0.08em] text-terracotta border-b border-clay pb-1.5">
+                  Hybrid 2: Q-Learning Hyper-Heuristic (QL-HH)
+                </p>
+                <ol class="space-y-2 text-ink">
+                  <li>
+                    <span class="font-bold text-terracotta tabular-nums">04.</span>
+                    <span class="font-semibold">Burke, E. K., Hyde, M. R., Kendall, G., Ochoa, G., Ozcan, E., &amp;
+                      Woodward, J. R. (2019).</span>
+                    <em>A Classification of Hyper-Heuristic Approaches: Revisited.</em>
+                    Handbook of Metaheuristics, Springer.
+                  </li>
+                  <li>
+                    <span class="font-bold text-terracotta tabular-nums">05.</span>
+                    <span class="font-semibold">Tsai, C.-W., Huang, W.-C., Chiang, M.-H., Chiang, M.-C., &amp; Yang,
+                      C.-S. (2014).</span>
+                    <em>A Hyper-Heuristic Scheduling Algorithm for Cloud.</em>
+                    IEEE Transactions on Cloud Computing, 2(2), 236–250.
+                  </li>
+                  <li>
+                    <span class="font-bold text-terracotta tabular-nums">06.</span>
+                    <span class="font-semibold">Yin, L., Sun, C., Gao, M., Fang, Y., Li, M., &amp; Zhou, F.
+                      (2023).</span>
+                    <em>Hyper-Heuristic Task Scheduling Algorithm Based on Reinforcement Learning in Cloud
+                      Computing.</em>
+                    Intelligent Automation &amp; Soft Computing, 37(2), 1587–1608.
+                  </li>
+                  <li>
+                    <span class="font-bold text-terracotta tabular-nums">07.</span>
+                    <span class="font-semibold">Upadhyay, A., Thakur, R., Thakur, A., &amp; Upadhyay, K. (2025).</span>
+                    <em>Optimization of Cloud Scheduling Using Q-Learning Hyperheuristic Algorithm.</em>
+                    International Journal of Applied Mathematics, 38, 2924–2939.
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- =========================================================
+       BOTTOM SPEAKER NOTES DRAWER (TOGGLE WITH KEY 'N')
+  ========================================================= -->
+  <aside id="speakerNotesDrawer"
+    class="hidden fixed bottom-0 left-0 right-0 z-40 bg-ink text-chalk border-t border-clay">
+    <div class="max-w-[1260px] mx-auto px-4 sm:px-6 py-3.5 flex items-start justify-between gap-4">
+      <div class="space-y-1">
+        <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-ochresoft tabular-nums">
+          Speaker Notes | Slide <span id="notesSlideLabel">01</span> / 12
+        </p>
+        <p id="speakerNotesContent" class="text-xs sm:text-sm text-limestone leading-relaxed"></p>
+      </div>
+      <button type="button" onclick="toggleNotes(false)"
+        class="px-3 py-1 text-xs font-semibold border border-moss text-limestone hover:bg-[#2A362E] rounded shrink-0">
+        Tutup (Esc)
+      </button>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       SLIDE OVERVIEW MODAL (TOGGLE WITH KEY 'G')
+  ========================================================= -->
+  <div id="overviewModal" class="hidden fixed inset-0 z-50 bg-[#1D2620]/50 flex items-center justify-center p-4"
+    onclick="if(event.target === this) toggleOverview(false)">
+    <div class="w-full max-w-[760px] bg-chalk border border-clay rounded-md p-6 max-h-[86vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-clay pb-3 mb-4">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-moss">Presentation Index</p>
+          <h3 class="text-base font-bold text-ink">Overview 12 Slides</h3>
+        </div>
+        <button type="button" onclick="toggleOverview(false)"
+          class="px-3 py-1 text-xs font-semibold border border-clay bg-limestone text-ink hover:bg-sand rounded">
+          Tutup (Esc)
+        </button>
+      </div>
+      <div id="overviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 overflow-y-auto pr-1">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT: PRESENTATION ENGINE + REAL 4-ALGO SIMULATOR
+  ========================================================= -->
+  <script>
+    'use strict';
+
+    /* =========================================================
+       1. PRESENTATION SHELL, NAVIGATION & SPEAKER NOTES
+    ========================================================= */
+    const TOTAL_SLIDES = 12;
+    let currentSlide = 1;
+    let notesOpen = false;
+    let overviewOpen = false;
+
+    const SLIDE_META = [
+      { num: 1, group: 'Pengantar', title: 'Title & Identity' },
+      { num: 2, group: 'Pengantar', title: 'Background & Hybrid Taxonomy' },
+      { num: 3, group: 'Hybrid 1', title: 'Memetic Concept & Formulation' },
+      { num: 4, group: 'Hybrid 1', title: 'Memetic Cycle & Local Search Operators' },
+      { num: 5, group: 'Hybrid 1', title: 'Toy Example & FE Budget Trade-Off' },
+      { num: 6, group: 'Hybrid 2', title: 'QL-HH Concept & Domain Barrier' },
+      { num: 7, group: 'Hybrid 2', title: 'MDP Formulation & Bellman Equation' },
+      { num: 8, group: 'Hybrid 2', title: 'QL-HH Flow & Q-Table Stepper' },
+      { num: 9, group: 'Komparasi', title: 'Theoretical & Architectural Comparison' },
+      { num: 10, group: 'Komparasi', title: 'Simulator Implementation Comparison' },
+      { num: 11, group: 'Komparasi', title: 'Fair Evaluation Protocol & Live Lab' },
+      { num: 12, group: 'Penutup', title: 'Synthesis, Decision Guide & References' }
+    ];
+
+    const SPEAKER_NOTES = {
+      1: 'Sampaikan bahwa Kelompok 7 membandingkan dua paradigma hybrid dengan tingkat abstraksi berbeda: Memetic Algorithm yang memanipulasi jadwal langsung di Solution Space, dan Q-Learning Hyper-Heuristic (QL-HH) yang memilih operator terbaik secara adaptif di Heuristic Space.',
+      2: 'Tekankan mengapa pendekatan tunggal belum cukup: heuristik tunggal tidak bisa merevisi keputusan, sedangkan Pure GA dengan populasi acak dan generasi terbatas sering kalah dari Min-Min. Tunjukkan perbedaan Talbi LTH dan Burke Two-Space Architecture.',
+      3: 'Gunakan Chromosome Sandbox untuk memperlihatkan secara langsung bagaimana setiap gen integer memetakan Task ke VM heterogen dan bagaimana perubahan 1 gen mengubah Load per VM, Makespan, DI, dan Fitness.',
+      4: 'Soroti langkah ke-6 (Local Search) yang berjalan di dalam siklus populasi GA serta alasan mengapa Move dan Swap harus ditargetkan secara spesifik ke Bottleneck VM.',
+      5: 'Bandingkan Move T3 versus Move T1 pada Toy Example: meski T3 berjalan 2x lebih lama di VM2 (6s dibanding 3s), memindahkan T3 menurunkan Makespan global sebesar 16.67%. Jelaskan mengapa Partial Memetic wajib dipakai untuk mengendalikan budget FE.',
+      6: 'Jelaskan konsep Domain Barrier (Burke et al.): otak Q-Learning di Control Domain terpisah dari detail Cloud di Problem Domain, sehingga kita bisa menambah atau mengganti LLH Pool tanpa merombak algoritma learning.',
+      7: 'Tekankan bahwa Q-Learning bersifat model-free dan off-policy. Gunakan Formula Explorer untuk menjelaskan pengaruh Learning Rate (alpha) dan Discount Factor (gamma) pada kecepatan adaptasi agen.',
+      8: 'Gunakan kasus awal identik dengan Slide 5 (Makespan 12s -> 10s) agar dosen dapat melihat secara apple-to-apple bagaimana Q-Table langsung memberi skor +1.00 pada Move dan penalti -0.60 pada Perturb di State High_DI.',
+      9: 'Soroti perbedaan pada dimensi FE Consumption per Iteration dan Workload Generalization. Pada budget FE ketat QL-HH lebih granular, sedangkan pada budget FE besar Memetic unggul dalam keragaman populasi.',
+      10: 'Jelaskan bahwa kedua algoritma dibungkus objek FEBudgetGuard tunggal dan membaca matriks ETC yang sama agar tidak ada kebocoran evaluasi pada nested loop Local Search.',
+      11: 'Jalankan Single Experiment dan 10x Ablation secara langsung di depan penguji. Tunjukkan Convergence Curve, perbandingan beban per VM, distribusi pemakaian LLH, dan tabel 6 metrik lengkap termasuk Scheduling Overhead.',
+      12: 'Gunakan Decision Helper untuk menjawab pertanyaan skenario dari penguji, lalu tutup dengan kesiapan implementasi penuh pada dataset Minggu 3.'
+    };
+
+    function pad2(n) {
+      return n < 10 ? '0' + n : String(n);
+    }
+
+    function goToSlide(n) {
+      currentSlide = Math.max(1, Math.min(TOTAL_SLIDES, n));
+      document.querySelectorAll('.slide-panel').forEach((panel) => {
+        const s = Number(panel.getAttribute('data-slide'));
+        panel.classList.toggle('active', s === currentSlide);
+      });
+
+      document.getElementById('slideCounterText').textContent = `${pad2(currentSlide)} / ${pad2(TOTAL_SLIDES)}`;
+      document.getElementById('topProgressBar').style.width = `${(currentSlide / TOTAL_SLIDES) * 100}%`;
+      document.getElementById('topBtnPrev').disabled = currentSlide === 1;
+      document.getElementById('topBtnNext').disabled = currentSlide === TOTAL_SLIDES;
+
+      document.getElementById('notesSlideLabel').textContent = pad2(currentSlide);
+      document.getElementById('speakerNotesContent').textContent = SPEAKER_NOTES[currentSlide] || '';
+
+      if (overviewOpen) renderOverviewGrid();
+      if (currentSlide === 11 && !labState.hasRun) {
+        runSingleLab();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeSlide(delta) {
+      goToSlide(currentSlide + delta);
+    }
+
+    function toggleNotes(force) {
+      notesOpen = typeof force === 'boolean' ? force : !notesOpen;
+      document.getElementById('speakerNotesDrawer').classList.toggle('hidden', !notesOpen);
+      const btn = document.getElementById('btnNotesToggle');
+      if (notesOpen) {
+        btn.classList.add('bg-sand', 'text-ink', 'font-semibold');
+      } else {
+        btn.classList.remove('bg-sand', 'text-ink', 'font-semibold');
+      }
+    }
+
+    function toggleOverview(force) {
+      overviewOpen = typeof force === 'boolean' ? force : !overviewOpen;
+      document.getElementById('overviewModal').classList.toggle('hidden', !overviewOpen);
+      if (overviewOpen) renderOverviewGrid();
+    }
+
+    function renderOverviewGrid() {
+      const grid = document.getElementById('overviewGrid');
+      grid.innerHTML = SLIDE_META.map((item) => {
+        const active = item.num === currentSlide;
+        const groupColor = item.group === 'Hybrid 1'
+          ? 'text-forest'
+          : (item.group === 'Hybrid 2' ? 'text-terracotta' : 'text-moss');
+        return `
+          <button type="button" onclick="goToSlide(${item.num}); toggleOverview(false);"
+            class="text-left p-3 rounded border transition-colors ${active ? 'border-forest bg-forestsoft' : 'border-clay bg-chalk hover:bg-limestone'}">
+            <p class="text-[10px] font-bold uppercase tracking-wider tabular-nums ${groupColor}">
+              ${pad2(item.num)} | ${item.group}
+            </p>
+            <p class="text-xs font-semibold text-ink mt-1 leading-snug">${item.title}</p>
+          </button>`;
+      }).join('');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        changeSlide(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        changeSlide(-1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goToSlide(1);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goToSlide(TOTAL_SLIDES);
+      } else if (e.key === 'g' || e.key === 'G') {
+        e.preventDefault();
+        toggleOverview();
+      } else if (e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        toggleNotes();
+      } else if (e.key === 'Escape') {
+        if (overviewOpen) toggleOverview(false);
+        else if (notesOpen) toggleNotes(false);
+      }
+    });
+
+    /* =========================================================
+       2. SLIDE 2 — INTERACTIVE TAXONOMY (TALBI & BURKE)
+    ========================================================= */
+    const TALBI_INFO = {
+      HRH: {
+        code: 'HRH | High-Level Relay Hybrid',
+        title: 'High-Level Relay Hybrid (HRH)',
+        desc: 'Dua algoritma utuh dijalankan secara berurutan. Output algoritma pertama berfungsi sebagai solusi awal bagi algoritma kedua tanpa mencampur operator internalnya.',
+        example: 'Min-Min menghasilkan initial population seeding yang diteruskan ke Genetic Algorithm.'
+      },
+      HTH: {
+        code: 'HTH | High-Level Teamwork Hybrid',
+        title: 'High-Level Teamwork Hybrid (HTH)',
+        desc: 'Beberapa algoritma metaheuristik dijalankan secara paralel pada ruang pencarian yang sama dan saling bertukar individu terbaik secara berkala.',
+        example: 'Island Model GA + PSO yang melakukan migrasi jadwal terbaik antar-populasi.'
+      },
+      LRH: {
+        code: 'LRH | Low-Level Relay Hybrid',
+        title: 'Low-Level Relay Hybrid (LRH)',
+        desc: 'Satu algoritma berbasis trajektori tunggal memanggil prosedur algoritma lain di dalam setiap iterasinya untuk memperhalus solusi kandidat.',
+        example: 'Simulated Annealing yang memanggil Hill Climbing pada setiap langkah pendinginan.'
+      },
+      LTH: {
+        code: 'LTH | Hybrid 1: Memetic Algorithm',
+        title: 'Low-Level Teamwork Hybrid (LTH)',
+        desc: 'Operator algoritma lain disisipkan langsung ke dalam siklus populasi. Setiap Offspring hasil Crossover dan Mutation pada GA diperbaiki menggunakan Local Search sebelum seleksi generasi berikutnya.',
+        example: 'Memetic Algorithm (GA + Local Search Move/Swap pada Bottleneck VM).'
+      }
+    };
+
+    const BURKE_INFO = {
+      heuristic: {
+        tag: 'Heuristic Space | Control Domain',
+        title: 'Q-Learning Agent (Online Selection)',
+        desc: 'Beroperasi di Heuristic Space, bukan memanipulasi kromosom secara langsung. Agen membaca State abstrak (diskretisasi DI) dan Reward, lalu memutuskan indeks aksi LLH terbaik menggunakan Q-Table dan Epsilon-Greedy Policy.',
+        contrast: 'Berbeda dari Memetic Algorithm yang urutan operatornya tetap (Crossover -> Mutation -> Local Search), QL-HH menyesuaikan pilihan operator secara dinamis selama runtime.'
+      },
+      barrier: {
+        tag: 'Domain Barrier | Modular Interface',
+        title: 'Standardized Domain Barrier',
+        desc: 'Pemisah konseptual yang menyembunyikan detail spesifik infrastruktur Cloud (jumlah VM, kapasitas MIPS, matriks ETC) dari algoritma learning di lapisan atas.',
+        contrast: 'Memetic Algorithm membutuhkan penyesuaian langsung pada representasi kromosom dan operator neighborhood saat domain masalah berubah.'
+      },
+      solution: {
+        tag: 'Solution Space | Problem Domain',
+        title: 'LLH Pool & Schedule Representation',
+        desc: 'Berisi kumpulan operator penjadwalan konkret (Bottleneck Move, Cross-VM Swap, Lightest-VM Reassign, Random Perturb) yang langsung memodifikasi alokasi Task ke VM dan menghitung Makespan.',
+        contrast: 'Pada titik eksekusi bawah inilah kedua hybrid berbagi fondasi evaluasi yang sama melalui matriks ETC dan FEBudgetGuard.'
+      }
+    };
+
+    function switchS2Tab(tab) {
+      const isTalbi = tab === 'talbi';
+      document.getElementById('s2PanelTalbi').classList.toggle('hidden', !isTalbi);
+      document.getElementById('s2PanelBurke').classList.toggle('hidden', isTalbi);
+      document.getElementById('s2TabTalbi').className = isTalbi
+        ? 'px-3 py-1.5 text-xs font-semibold rounded bg-forest text-white transition-colors'
+        : 'px-3 py-1.5 text-xs font-medium rounded text-moss hover:text-ink transition-colors';
+      document.getElementById('s2TabBurke').className = !isTalbi
+        ? 'px-3 py-1.5 text-xs font-semibold rounded bg-terracotta text-white transition-colors'
+        : 'px-3 py-1.5 text-xs font-medium rounded text-moss hover:text-ink transition-colors';
+    }
+
+    function selectTalbi(key) {
+      ['HRH', 'HTH', 'LRH', 'LTH'].forEach((k) => {
+        const el = document.getElementById(`talbi-${k}`);
+        if (k === key) {
+          el.className = 'col-span-5 text-left p-3.5 bg-forestsoft border border-forest rounded transition-colors';
+        } else {
+          el.className = 'col-span-5 text-left p-3.5 bg-chalk border border-clay rounded hover:border-ink transition-colors';
+        }
+      });
+      const info = TALBI_INFO[key];
+      document.getElementById('talbiDetailCode').textContent = info.code;
+      document.getElementById('talbiDetailTitle').textContent = info.title;
+      document.getElementById('talbiDetailDesc').textContent = info.desc;
+      document.getElementById('talbiDetailExample').textContent = info.example;
+    }
+
+    function selectBurke(key) {
+      const map = {
+        heuristic: 'w-full text-left p-4 rounded transition-colors',
+        barrier: 'w-full text-center py-2.5 px-4 rounded transition-colors',
+        solution: 'w-full text-left p-4 rounded transition-colors'
+      };
+      ['heuristic', 'barrier', 'solution'].forEach((k) => {
+        const el = document.getElementById(`burke-${k}`);
+        if (k === key) {
+          const activeBg = k === 'solution' ? 'bg-forestsoft border border-forest' : 'bg-terrasoft border border-terracotta';
+          el.className = `${map[k]} ${activeBg}`;
+        } else {
+          const baseBg = k === 'barrier' ? 'bg-sand border border-clay hover:border-ink' : 'bg-chalk border border-clay hover:border-ink';
+          el.className = `${map[k]} ${baseBg}`;
+        }
+      });
+      const info = BURKE_INFO[key];
+      document.getElementById('burkeDetailTag').textContent = info.tag;
+      document.getElementById('burkeDetailTitle').textContent = info.title;
+      document.getElementById('burkeDetailDesc').textContent = info.desc;
+      document.getElementById('burkeDetailContrast').textContent = info.contrast;
+    }
+
+    /* =========================================================
+       3. SLIDE 3 — INTERACTIVE CHROMOSOME SANDBOX (5x3)
+    ========================================================= */
+    const SB_VMS = [
+      { id: 'VM1', mips: 1000 },
+      { id: 'VM2', mips: 600 },
+      { id: 'VM3', mips: 400 }
+    ];
+    const SB_TASKS = [
+      { id: 'T1', mi: 4000 },
+      { id: 'T2', mi: 6000 },
+      { id: 'T3', mi: 3000 },
+      { id: 'T4', mi: 4800 },
+      { id: 'T5', mi: 2400 }
+    ];
+    let sbGenes = [0, 0, 1, 2, 1]; // Default: [VM1, VM1, VM2, VM3, VM2]
+
+    function cycleSandboxGene(idx) {
+      sbGenes[idx] = (sbGenes[idx] + 1) % SB_VMS.length;
+      renderSandbox();
+    }
+
+    function randomizeSandbox() {
+      sbGenes = SB_TASKS.map(() => Math.floor(Math.random() * SB_VMS.length));
+      renderSandbox();
+    }
+
+    function resetSandbox() {
+      sbGenes = [0, 0, 1, 2, 1];
+      renderSandbox();
+    }
+
+    function renderSandbox() {
+      const genesEl = document.getElementById('sandboxGenes');
+      genesEl.innerHTML = SB_TASKS.map((t, i) => {
+        const vm = SB_VMS[sbGenes[i]];
+        const dur = (t.mi / vm.mips).toFixed(1);
+        return `
+          <button type="button" onclick="cycleSandboxGene(${i})"
+            class="p-2.5 bg-chalk border border-clay hover:border-forest rounded text-center transition-colors">
+            <p class="text-[11px] font-semibold text-moss">${t.id} (${t.mi})</p>
+            <p class="text-sm font-bold text-forest mt-0.5">${vm.id}</p>
+            <p class="text-[10px] text-moss tabular-nums mt-0.5">${dur} s</p>
+          </button>`;
+      }).join('');
+
+      const loads = [0, 0, 0];
+      const queues = [[], [], []];
+      sbGenes.forEach((vIdx, tIdx) => {
+        const dur = SB_TASKS[tIdx].mi / SB_VMS[vIdx].mips;
+        loads[vIdx] += dur;
+        queues[vIdx].push(`${SB_TASKS[tIdx].id} (${dur.toFixed(1)}s)`);
+      });
+
+      const makespan = Math.max(...loads);
+      const minLoad = Math.min(...loads);
+      const avgLoad = loads.reduce((a, b) => a + b, 0) / loads.length;
+      const di = avgLoad > 0 ? (makespan - minLoad) / avgLoad : 0;
+      const fitness = makespan > 0 ? 1 / makespan : 0;
+      const maxScale = Math.max(makespan, 20);
+
+      document.getElementById('sandboxBars').innerHTML = SB_VMS.map((vm, j) => {
+        const isBot = Math.abs(loads[j] - makespan) < 1e-6 && makespan > 0;
+        const pct = Math.min(100, (loads[j] / maxScale) * 100);
+        const listStr = queues[j].length ? queues[j].join(', ') : 'Idle';
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1 tabular-nums">
+              <span class="font-semibold ${isBot ? 'text-terracotta' : 'text-ink'}">
+                ${vm.id} (${vm.mips} MIPS)${isBot ? ' | Bottleneck VM' : ''}
+              </span>
+              <span class="font-bold ${isBot ? 'text-terracotta' : 'text-ink'}">${loads[j].toFixed(2)} s</span>
+            </div>
+            <div class="w-full h-4 bg-sand rounded-sm overflow-hidden">
+              <div class="h-full ${isBot ? 'bg-terracotta' : 'bg-forest'} transition-all duration-150" style="width:${pct}%;"></div>
+            </div>
+            <p class="text-[11px] text-moss mt-0.5 truncate">${listStr}</p>
+          </div>`;
+      }).join('');
+
+      document.getElementById('sbMakespan').textContent = `${makespan.toFixed(2)} s`;
+      document.getElementById('sbDI').textContent = di.toFixed(2);
+      document.getElementById('sbFitness').textContent = fitness.toFixed(4);
+    }
+
+    /* =========================================================
+       4. SLIDE 4 — 7-STEP PIPELINE & MOVE VS SWAP VISUALIZER
+    ========================================================= */
+    let activeS4Step = 6;
+    const S4_STEPS = [
+      {
+        num: 1,
+        label: 'Init Population',
+        title: '01. Inisialisasi Populasi',
+        desc: 'Membangkitkan P kromosom awal secara acak (atau sebagian di-seed heuristik seperti Min-Min) agar sebaran awal mencakup banyak area Solution Space.',
+        role: 'Peran: Menentukan titik awal eksplorasi populasi GA.'
+      },
+      {
+        num: 2,
+        label: 'Evaluate Fitness',
+        title: '02. Evaluasi Fitness & Pencatatan FE',
+        desc: 'Menghitung Load(VM_j), Makespan, dan Fitness = 1 / Makespan untuk setiap individu dalam populasi. Setiap evaluasi dicatat oleh FEBudgetGuard.',
+        role: 'Peran: Menetapkan peringkat kualitas jadwal di populasi.'
+      },
+      {
+        num: 3,
+        label: 'Selection',
+        title: '03. Tournament Selection',
+        desc: 'Memilih induk melalui Tournament Selection (k = 3) sehingga kromosom dengan Makespan rendah berpeluang lebih besar mewariskan gennya.',
+        role: 'Peran: Memberi tekanan seleksi tanpa langsung mematikan keragaman.'
+      },
+      {
+        num: 4,
+        label: 'Crossover',
+        title: '04. Uniform / One-Point Crossover',
+        desc: 'Menukar segmen alokasi VM antara dua induk dengan probabilitas p_c untuk membentuk Offspring baru yang memadukan struktur terbaik keduanya.',
+        role: 'Peran: Motor utama global exploration pada Genetic Algorithm.'
+      },
+      {
+        num: 5,
+        label: 'Mutation',
+        title: '05. Random Reset Mutation',
+        desc: 'Mengubah alokasi VM pada gen terpilih dengan probabilitas kecil (p_m = 1/n) guna mencegah konvergensi prematur dan menjaga variasi genetik.',
+        role: 'Peran: Membuka kombinasi VM baru yang tidak muncul dari induk.'
+      },
+      {
+        num: 6,
+        label: 'Local Search',
+        title: '06. Fase Memetic (Bottleneck Local Search)',
+        desc: 'Menjalankan perbaikan Neighborhood (Move dan Swap) pada top-k elite Offspring dengan menargetkan Bottleneck VM secara langsung.',
+        role: 'Peran: Inti pembeda Memetic Algorithm dari Pure GA; memangkas Makespan secara presisi.'
+      },
+      {
+        num: 7,
+        label: 'Elitism & FE Guard',
+        title: '07. Elitism & Equal FE Budget Guard',
+        desc: 'Mempertahankan individu terbaik ke generasi berikutnya dan menghentikan iterasi tepat ketika penghitung Fitness Evaluation menyentuh limit anggaran.',
+        role: 'Peran: Menjamin solusi terbaik tidak hilang dan perbandingan dengan QL-HH tetap adil.'
+      }
+    ];
+
+    function renderS4Pipeline() {
+      document.getElementById('s4Pipeline').innerHTML = S4_STEPS.map((s) => {
+        const isActive = s.num === activeS4Step;
+        const isMemetic = s.num === 6;
+        let cls = 'bg-chalk border-clay text-ink hover:border-ink';
+        if (isActive) {
+          cls = 'bg-forest border-forest text-white';
+        } else if (isMemetic) {
+          cls = 'bg-forestsoft border-forest text-forest';
+        }
+        return `
+          <button type="button" onclick="selectS4Step(${s.num})" class="p-2.5 rounded border text-left transition-colors ${cls}">
+            <p class="text-[10px] font-bold tabular-nums ${isActive ? 'text-forestsoft' : (isMemetic ? 'text-forest' : 'text-moss')}">${pad2(s.num)}</p>
+            <p class="text-xs font-semibold mt-0.5 leading-tight">${s.label}</p>
+          </button>`;
+      }).join('');
+
+      const cur = S4_STEPS[activeS4Step - 1];
+      document.getElementById('s4StepTag').textContent = cur.num === 6 ? 'FASE MEMETIC (INTI LTH)' : `TAHAP ${pad2(cur.num)} DARI 07`;
+      document.getElementById('s4StepTitle').textContent = cur.title;
+      document.getElementById('s4StepDesc').textContent = cur.desc;
+      document.getElementById('s4StepRole').textContent = cur.role;
+    }
+
+    function selectS4Step(n) {
+      activeS4Step = n;
+      renderS4Pipeline();
+    }
+
+    function stepS4(delta) {
+      activeS4Step = ((activeS4Step - 1 + delta + 7) % 7) + 1;
+      renderS4Pipeline();
+    }
+
+    // Move vs. Swap Visualizer across 3 Heterogeneous VMs
+    const S4_MODES = {
+      init: {
+        note: 'Initial Bottleneck: VM1 menampung T1(6s), T2(5s), dan T3(4s) dengan total 15.0s, jauh lebih tinggi dari VM2 (6.0s) dan VM3 (5.0s).',
+        vms: [
+          { name: 'VM1 (1000 MIPS)', tasks: [{ id: 'T1', dur: 6 }, { id: 'T2', dur: 5 }, { id: 'T3', dur: 4 }] },
+          { name: 'VM2 (600 MIPS)', tasks: [{ id: 'T4', dur: 6 }] },
+          { name: 'VM3 (400 MIPS)', tasks: [{ id: 'T5', dur: 5 }] }
+        ],
+        delta: 'Baseline (0%)'
+      },
+      move: {
+        note: 'Apply Move: Pindahkan T3 (4000 MI) dari Bottleneck VM1 (4s) ke VM2 (6.7s). VM1 turun ke 11.0s, VM2 naik ke 12.7s, Makespan turun 15.3%.',
+        vms: [
+          { name: 'VM1 (1000 MIPS)', tasks: [{ id: 'T1', dur: 6 }, { id: 'T2', dur: 5 }] },
+          { name: 'VM2 (600 MIPS)', tasks: [{ id: 'T4', dur: 6 }, { id: 'T3 Move', dur: 6.7, hi: true }] },
+          { name: 'VM3 (400 MIPS)', tasks: [{ id: 'T5', dur: 5 }] }
+        ],
+        delta: '-2.3 s (-15.3%)'
+      },
+      swap: {
+        note: 'Apply Swap: Tukar task berat T2 (5000 MI) di VM1 dengan task ringan T5 (2000 MI) di VM3. Beban terdistribusi rapi (12.0s / 6.0s / 12.5s), Makespan turun 16.7%.',
+        vms: [
+          { name: 'VM1 (1000 MIPS)', tasks: [{ id: 'T1', dur: 6 }, { id: 'T5 Swap', dur: 2, hi: true }, { id: 'T3', dur: 4 }] },
+          { name: 'VM2 (600 MIPS)', tasks: [{ id: 'T4', dur: 6 }] },
+          { name: 'VM3 (400 MIPS)', tasks: [{ id: 'T2 Swap', dur: 12.5, hi: true }] }
+        ],
+        delta: '-2.5 s (-16.7%)'
+      }
+    };
+
+    function setS4Mode(mode) {
+      ['init', 'move', 'swap'].forEach((m) => {
+        const btn = document.getElementById(`s4Mode-${m}`);
+        if (m === mode) {
+          btn.className = m === 'init'
+            ? 'px-2.5 py-1 text-xs font-semibold rounded bg-terracotta text-white'
+            : 'px-2.5 py-1 text-xs font-semibold rounded bg-forest text-white';
+        } else {
+          btn.className = 'px-2.5 py-1 text-xs font-medium rounded border border-clay bg-chalk text-ink hover:bg-sand';
+        }
+      });
+
+      const sc = S4_MODES[mode];
+      document.getElementById('s4OpNote').textContent = sc.note;
+
+      const loads = sc.vms.map((v) => v.tasks.reduce((a, t) => a + t.dur, 0));
+      const ms = Math.max(...loads);
+      const minL = Math.min(...loads);
+      const avgL = loads.reduce((a, b) => a + b, 0) / loads.length;
+      const di = avgL > 0 ? (ms - minL) / avgL : 0;
+      const maxScale = 16;
+
+      document.getElementById('s4Bars').innerHTML = sc.vms.map((v, idx) => {
+        const load = loads[idx];
+        const isBot = Math.abs(load - ms) < 1e-6;
+        const blocks = v.tasks.map((t) => {
+          const w = (t.dur / maxScale) * 100;
+          const bg = t.hi ? 'bg-forest' : (isBot ? 'bg-terracotta' : 'bg-slate');
+          return `<div class="h-full ${bg} text-white text-[10.5px] font-semibold flex items-center justify-center px-1 overflow-hidden whitespace-nowrap" style="width:${w}%;">${t.id} (${t.dur}s)</div>`;
+        }).join('');
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1 tabular-nums">
+              <span class="font-semibold ${isBot ? 'text-terracotta' : 'text-ink'}">${v.name}${isBot ? ' | Bottleneck' : ''}</span>
+              <span class="font-bold ${isBot ? 'text-terracotta' : 'text-ink'}">${load.toFixed(1)} s</span>
+            </div>
+            <div class="w-full h-7 bg-sand rounded-sm overflow-hidden flex gap-[1px]">
+              ${blocks}
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('s4MsVal').textContent = `${ms.toFixed(1)} s`;
+      document.getElementById('s4MsVal').className = `font-bold text-sm ${mode === 'init' ? 'text-terracotta' : 'text-forest'}`;
+      document.getElementById('s4DiVal').textContent = di.toFixed(2);
+      document.getElementById('s4DeltaVal').textContent = sc.delta;
+      document.getElementById('s4DeltaVal').className = `font-bold text-sm ${mode === 'init' ? 'text-moss' : 'text-forest'}`;
+    }
+
+    /* =========================================================
+       5. SLIDE 5 — TOY EXAMPLE GANTT & FE CALCULATOR
+    ========================================================= */
+    const S5_TOY = {
+      before: {
+        vm1: [{ id: 'T1', dur: 4 }, { id: 'T2', dur: 5 }, { id: 'T3', dur: 3 }],
+        vm2: [{ id: 'T4', dur: 4 }],
+        insight: 'Offspring GA menumpuk T1, T2, dan T3 di VM1 (12.0s) sementara VM2 hanya bekerja 4.0s. Ketimpangan beban sangat tinggi (DI = 1.00).'
+      },
+      moveT3: {
+        vm1: [{ id: 'T1', dur: 4 }, { id: 'T2', dur: 5 }],
+        vm2: [{ id: 'T4', dur: 4 }, { id: 'T3', dur: 6, hi: true }],
+        insight: 'Meski durasi T3 meningkat dari 3s (VM1) menjadi 6s (VM2), pemindahan ini memangkas Makespan global sebesar 16.67% (12.0s -> 10.0s) dan menurunkan DI menjadi 0.11.'
+      },
+      moveT1: {
+        vm1: [{ id: 'T2', dur: 5 }, { id: 'T3', dur: 3 }],
+        vm2: [{ id: 'T4', dur: 4 }, { id: 'T1', dur: 8, hi: true }],
+        insight: 'Memindahkan task terlalu besar (T1: 4s -> 8s) hanya menggeser Bottleneck VM dari VM1 ke VM2 sehingga Makespan tetap 12.0s (0% perbaikan). Inilah pentingnya evaluasi Neighborhood.'
+      }
+    };
+
+    function setS5Toy(key) {
+      ['before', 'moveT3', 'moveT1'].forEach((k) => {
+        const el = document.getElementById(`s5Preset-${k}`);
+        if (k === key) {
+          el.className = k === 'moveT3'
+            ? 'w-full text-left p-3 rounded border border-forest bg-forestsoft transition-colors'
+            : (k === 'before'
+              ? 'w-full text-left p-3 rounded border border-terracotta bg-terrasoft transition-colors'
+              : 'w-full text-left p-3 rounded border border-ink bg-sand transition-colors');
+        } else {
+          el.className = 'w-full text-left p-3 rounded border border-clay bg-chalk hover:bg-sand transition-colors';
+        }
+      });
+
+      const d = S5_TOY[key];
+      const l1 = d.vm1.reduce((a, t) => a + t.dur, 0);
+      const l2 = d.vm2.reduce((a, t) => a + t.dur, 0);
+      const ms = Math.max(l1, l2);
+      const minL = Math.min(l1, l2);
+      const di = (ms - minL) / ((l1 + l2) / 2);
+
+      document.getElementById('s5GanttSummary').textContent = `VM1 = ${l1.toFixed(1)}s | VM2 = ${l2.toFixed(1)}s | Makespan = ${ms.toFixed(1)}s | DI = ${di.toFixed(2)}`;
+      document.getElementById('s5GanttSummary').className = `text-xs font-semibold tabular-nums ${ms < 12 ? 'text-forest' : 'text-terracotta'}`;
+      document.getElementById('s5ToyInsight').textContent = d.insight;
+
+      // Crisp Flat SVG Gantt (0..14s)
+      const W = 560, H = 142, padL = 54, padR = 18, padT = 18, padB = 26;
+      const cw = W - padL - padR;
+      const maxAxis = 14;
+      const xOf = (v) => padL + (v / maxAxis) * cw;
+
+      let grid = '';
+      for (let t = 0; t <= maxAxis; t += 2) {
+        const x = xOf(t);
+        grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#E5DFD2" stroke-width="1" />`;
+        grid += `<text x="${x}" y="${H - 8}" font-size="10.5" fill="#525D55" text-anchor="middle">${t}s</text>`;
+      }
+
+      const drawTrack = (tasks, y, isBot) => {
+        let cur = 0;
+        return tasks.map((t) => {
+          const x = xOf(cur);
+          const w = Math.max(4, xOf(cur + t.dur) - x - 2);
+          cur += t.dur;
+          const fill = t.hi ? (key === 'moveT3' ? '#2B593F' : '#A97D32') : (isBot ? '#A64F2C' : '#436469');
+          return `
+            <rect x="${x}" y="${y}" width="${w}" height="34" rx="3" fill="${fill}" />
+            <text x="${x + w / 2}" y="${y + 21}" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">${t.id} (${t.dur}s)</text>
+          `;
+        }).join('');
+      };
+
+      const msX = xOf(ms);
+      const msCol = ms < 12 ? '#2B593F' : '#A64F2C';
+
+      document.getElementById('s5GanttSvg').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Gantt Chart Toy Example">
+          ${grid}
+          <text x="6" y="${padT + 22}" font-size="12" font-weight="700" fill="#1D2620">VM1</text>
+          <text x="6" y="${padT + 68}" font-size="12" font-weight="700" fill="#1D2620">VM2</text>
+          <rect x="${padL}" y="${padT + 2}" width="${cw}" height="34" rx="3" fill="#EBE6DA" />
+          <rect x="${padL}" y="${padT + 48}" width="${cw}" height="34" rx="3" fill="#EBE6DA" />
+          ${drawTrack(d.vm1, padT + 2, l1 === ms)}
+          ${drawTrack(d.vm2, padT + 48, l2 === ms)}
+          <line x1="${msX}" y1="${padT - 6}" x2="${msX}" y2="${H - padB + 2}" stroke="${msCol}" stroke-width="1.8" stroke-dasharray="4 3" />
+          <text x="${msX}" y="${padT - 7}" font-size="10.5" font-weight="700" fill="${msCol}" text-anchor="middle">MS ${ms}s</text>
+        </svg>`;
+    }
+
+    function updateS5Calculator() {
+      const ratio = Number(document.getElementById('s5RatioSlider').value); // 10..100
+      const steps = Number(document.getElementById('s5StepsSlider').value); // 1..20
+      document.getElementById('s5RatioVal').textContent = `${ratio}%`;
+      document.getElementById('s5StepsVal').textContent = `${steps} steps`;
+
+      // Calibrated: pop=30, 40 generations; at 100% & 20 steps -> ~12,929 FE
+      const pop = 30;
+      const gens = 40;
+      const lsInd = (ratio / 100) * pop;
+      const fePerGen = Math.round(pop + lsInd * steps * 0.4887);
+      const totalFE = Math.round(pop + (gens * fePerGen));
+      const pct = Math.min(100, (totalFE / 12929) * 100);
+      const saved = Math.max(0, ((12929 - totalFE) / 12929) * 100);
+
+      document.getElementById('s5FePerGen').textContent = `${fePerGen.toLocaleString('en-US')} FE / gen`;
+      document.getElementById('s5FeTotal').textContent = `${totalFE.toLocaleString('en-US')} FE`;
+      document.getElementById('s5BarFeText').textContent = `${totalFE.toLocaleString('en-US')} FE`;
+      document.getElementById('s5BarFeFill').style.width = `${pct.toFixed(1)}%`;
+      document.getElementById('s5SavingsLabel').textContent = saved > 0.5
+        ? `Hemat ${saved.toFixed(1)}% FE vs. Full Memetic`
+        : 'Mendekati beban Full Memetic';
+    }
+
+    /* =========================================================
+       6. SLIDE 6 — INTERACTIVE 2-LAYER QL-HH ARCHITECTURE
+    ========================================================= */
+    const QL_BLOCKS = {
+      agent: {
+        tag: 'High-Level Strategy | Control Domain',
+        title: 'Q-Learning Agent',
+        desc: 'Bertindak sebagai pengambil keputusan tingkat tinggi yang bebas domain. Agen memelihara Q-Table berukuran |S| x |A| dan menyeimbangkan Exploration serta Exploitation menggunakan Epsilon-Greedy Policy.',
+        impact: 'Tidak perlu diubah ketika jenis Workload, jumlah VM, atau fungsi objektif di simulator dimodifikasi.'
+      },
+      barrier: {
+        tag: 'Standardized Interface',
+        title: 'Domain Barrier',
+        desc: 'Batas antarmuka ketat yang hanya meneruskan informasi abstrak (State dan Reward) ke atas, serta perintah indeks Action ke bawah. Tidak ada data spesifikasi VM atau panjang task yang bocor ke agen RL.',
+        impact: 'Menjadikan arsitektur kode sangat modular (plugin pattern) dan mudah diperluas untuk dataset baru.'
+      },
+      llh1: {
+        tag: 'Problem Domain | LLH1',
+        title: 'LLH1: Bottleneck Move',
+        desc: 'Mengidentifikasi Bottleneck VM dengan beban tertinggi lalu memindahkan satu task terpilih ke VM dengan beban paling ringan.',
+        impact: 'Sangat efektif menurunkan Makespan secara cepat pada State High_DI saat ketimpangan beban masih besar.'
+      },
+      llh2: {
+        tag: 'Problem Domain | LLH2',
+        title: 'LLH2: Cross-VM Swap',
+        desc: 'Menukar satu task berdurasi besar pada Bottleneck VM dengan satu task berdurasi lebih kecil pada VM lain yang lebih longgar.',
+        impact: 'Unggul pada State Mid_DI dan Low_DI ketika perpindahan satu arah (Move) sudah tidak mampu mengurangi Makespan.'
+      },
+      llh3: {
+        tag: 'Problem Domain | LLH3',
+        title: 'LLH3: Lightest-VM Reassign / Min-Min',
+        desc: 'Mengambil beberapa task berbeban tinggi dari Bottleneck VM lalu menempatkan ulang secara greedy ke VM yang menghasilkan Completion Time terkecil.',
+        impact: 'Memberikan lompatan perbaikan besar dengan memanfaatkan informasi kecepatan relatif (MIPS) seluruh VM heterogen.'
+      },
+      llh4: {
+        tag: 'Problem Domain | LLH4',
+        title: 'LLH4: Random Perturbation',
+        desc: 'Melakukan re-alokasi acak terhadap 2 hingga 3 task untuk mengacak konfigurasi jadwal saat pencarian mengalami stagnasi.',
+        impact: 'Berfungsi sebagai mekanisme escape dari local optimum, meskipun sering mendapat penalti negatif pada awal pencarian.'
+      },
+      eval: {
+        tag: 'Problem Domain | Evaluator',
+        title: 'Schedule Evaluator & FEBudgetGuard',
+        desc: 'Mengevaluasi jadwal kandidat menggunakan matriks ETC, menghitung Makespan dan Degree of Imbalance (DI) baru, mengonversinya menjadi Reward dan Next State, serta mencatat konsumsi FE.',
+        impact: 'Menjamin bahwa QL-HH mematuhi batas Equal Fitness Evaluation Budget yang identik dengan Memetic Algorithm.'
+      }
+    };
+
+    function selectQLBlock(key) {
+      ['agent', 'barrier', 'llh1', 'llh2', 'llh3', 'llh4', 'eval'].forEach((k) => {
+        const el = document.getElementById(`qlBlock-${k}`);
+        const active = k === key;
+        if (k === 'agent') {
+          el.className = `w-full text-left p-4 rounded transition-colors ${active ? 'bg-terrasoft border border-terracotta' : 'bg-chalk border border-clay hover:border-ink'}`;
+        } else if (k === 'barrier') {
+          el.className = `w-full text-center py-3 px-4 rounded transition-colors ${active ? 'bg-ochresoft border border-ochre' : 'bg-sand border border-clay hover:border-ink'}`;
+        } else if (k === 'eval') {
+          el.className = `w-full text-left p-3 rounded transition-colors ${active ? 'bg-slatesoft border border-slate' : 'bg-chalk border border-clay hover:border-ink'}`;
+        } else {
+          el.className = `text-left p-3 rounded transition-colors ${active ? 'bg-forestsoft border border-forest' : 'bg-chalk border border-clay hover:border-ink'}`;
+        }
+      });
+
+      const b = QL_BLOCKS[key];
+      document.getElementById('qlInspectTag').textContent = b.tag;
+      document.getElementById('qlInspectTitle').textContent = b.title;
+      document.getElementById('qlInspectDesc').textContent = b.desc;
+      document.getElementById('qlInspectImpact').textContent = b.impact;
+    }
+
+    /* =========================================================
+       7. SLIDE 7 — BELLMAN FORMULA EXPLORER
+    ========================================================= */
+    const BELLMAN_SYMS = {
+      qsa: {
+        name: 'Q(s, a) | Action-Value Estimate',
+        desc: 'Estimasi nilai manfaat jangka panjang ketika agen memilih operator LLH (a) pada kondisi ketimpangan jadwal (s). Nilai positif tinggi menandakan operator sangat efektif di State tersebut.',
+        tip: 'Diinisialisasi ke 0.00 di awal run lalu diperbarui secara incremental di setiap iterasi.'
+      },
+      alpha: {
+        name: 'alpha (Learning Rate, 0 < alpha <= 1)',
+        desc: 'Mengontrol seberapa besar bobot informasi baru menimpa estimasi Q-value lama. Nilai alpha besar membuat agen cepat beradaptasi, sedangkan alpha kecil menjaga stabilitas rata-rata.',
+        tip: 'Pada Cloud Task Scheduling online dengan budget FE terbatas, alpha di kisaran 0.3 hingga 0.6 bekerja responsif.'
+      },
+      reward: {
+        name: 'r | Immediate Reward',
+        desc: 'Umpan balik langsung yang dihitung dari selisih Makespan: r = Makespan_old - Makespan_new. Penurunan Makespan memberi sinyal penguatan positif; kenaikan Makespan memberi penalti negatif.',
+        tip: 'Skala reward harus proporsional agar satu outlier tidak mendominasi Q-Table secara berlebihan.'
+      },
+      gamma: {
+        name: 'gamma (Discount Factor, 0 <= gamma < 1)',
+        desc: 'Menentukan seberapa penting perkiraan Reward masa depan di Next State (s\'). Nilai mendekati 1 mendorong strategi jangka panjang; nilai mendekati 0 membuat agen hanya fokus pada penurunan Makespan instan.',
+        tip: 'Umumnya diatur di kisaran 0.7 hingga 0.9 agar agen menghargai transisi ke State yang lebih seimbang.'
+      },
+      maxq: {
+        name: "max Q(s', a') | Optimal Future Value",
+        desc: 'Skor Q tertinggi yang dapat dicapai dari seluruh pilihan LLH pada Next State (s\'). Komponen ini menjadikan Q-Learning bersifat off-policy karena selalu mengestimasi nilai terbaik di state berikutnya.',
+        tip: 'Memungkinkan agen menghargai aksi transisi yang membuka jalan bagi perbaikan besar di langkah berikutnya.'
+      },
+      eps: {
+        name: 'Epsilon-Greedy Policy (Exploration vs. Exploitation)',
+        desc: 'Dengan probabilitas epsilon agen memilih LLH acak untuk Exploration, dan dengan probabilitas (1 - epsilon) memilih argmax Q(s, a) untuk Exploitation. Nilai epsilon meluruh (decay) seiring konsumsi FE.',
+        tip: 'Contoh decay: mulai di 0.40 pada awal pencarian lalu meluruh bertahap hingga 0.05 menjelang akhir budget FE.'
+      }
+    };
+
+    function selectBellmanSymbol(key) {
+      ['qsa', 'alpha', 'reward', 'gamma', 'maxq', 'eps'].forEach((k) => {
+        const el = document.getElementById(`sym-${k}`);
+        if (!el) return;
+        const base = k === 'eps' ? 'px-2.5 py-1 rounded text-sm transition-colors' : 'px-2.5 py-1 rounded transition-colors';
+        el.className = k === key
+          ? `${base} border border-terracotta bg-terrasoft text-terracotta`
+          : `${base} border border-clay bg-chalk text-ink hover:bg-sand`;
+      });
+      const d = BELLMAN_SYMS[key];
+      document.getElementById('bellmanSymName').textContent = d.name;
+      document.getElementById('bellmanSymDesc').textContent = d.desc;
+      document.getElementById('bellmanSymTip').textContent = d.tip;
+    }
+
+    function updateS7BellmanCalc() {
+      const alpha = Number(document.getElementById('s7AlphaSlider').value);
+      const gamma = Number(document.getElementById('s7GammaSlider').value);
+      document.getElementById('s7AlphaVal').textContent = alpha.toFixed(2);
+      document.getElementById('s7GammaVal').textContent = gamma.toFixed(2);
+
+      const qOld = 0.40, r = 2.00, maxNext = 1.00;
+      const qNew = qOld + alpha * (r + gamma * maxNext - qOld);
+      document.getElementById('s7CalcFormula').textContent =
+        `Q_new = 0.40 + ${alpha.toFixed(2)} * [ 2.00 + ${gamma.toFixed(2)}(1.00) - 0.40 ]`;
+      document.getElementById('s7CalcResult').textContent = `Q_new = +${qNew.toFixed(3)}`;
+    }
+
+    /* =========================================================
+       8. SLIDE 8 — INTERACTIVE Q-TABLE BELLMAN STEPPER
+    ========================================================= */
+    const Q_STATES = ['High_DI', 'Mid_DI', 'Low_DI'];
+    const Q_ACTIONS = ['Move', 'Swap', 'Perturb'];
+    let s8Q = [
+      [0, 0, 0],
+      [0, 0, 0],
+      [0, 0, 0]
+    ];
+    let s8Highlight = null; // { r, c, type }
+
+    function renderS8QTable() {
+      document.getElementById('s8QTableBody').innerHTML = Q_STATES.map((st, rIdx) => {
+        const cells = Q_ACTIONS.map((ac, cIdx) => {
+          const val = s8Q[rIdx][cIdx];
+          const isHi = s8Highlight && s8Highlight.r === rIdx && s8Highlight.c === cIdx;
+          let cls = 'text-ink';
+          if (isHi) {
+            cls = val >= 0 ? 'bg-forestsoft text-forest font-bold' : 'bg-terrasoft text-terracotta font-bold';
+          } else if (val > 0) {
+            cls = 'text-forest font-semibold';
+          } else if (val < 0) {
+            cls = 'text-terracotta font-semibold';
+          }
+          const formatted = (val > 0 ? '+' : '') + val.toFixed(2);
+          return `<td class="py-2.5 px-3 text-right ${cls}">${formatted}</td>`;
+        }).join('');
+        return `
+          <tr>
+            <td class="py-2.5 px-3 font-semibold text-ink bg-limestone">${st}</td>
+            ${cells}
+          </tr>`;
+      }).join('');
+    }
+
+    function runQStep(stepId) {
+      const alpha = 0.5;
+      const gamma = 0.8;
+
+      if (stepId === 1) {
+        // Step 1: High_DI, Action Move (12s -> 10s, r = +2.0, s' = Low_DI where max Q = 0.00)
+        const qOld = 0.0;
+        const maxNext = Math.max(...s8Q[2]);
+        const r = 2.0;
+        const qNew = qOld + alpha * (r + gamma * maxNext - qOld);
+        s8Q[0][0] = qNew;
+        s8Highlight = { r: 0, c: 0 };
+        document.getElementById('s8FormulaStep').textContent =
+          `Q(High_DI, Move) = ${qOld.toFixed(2)} + 0.5 * [ +2.00 + 0.8(${maxNext.toFixed(2)}) - ${qOld.toFixed(2)} ] = +${qNew.toFixed(2)}`;
+        document.getElementById('s8FormulaInsight').textContent =
+          'Aksi Move menurunkan Makespan dari 12s menjadi 10s (s\' = Low_DI). Agen langsung memberi penguatan positif +1.00 pada Move di State High_DI.';
+      } else if (stepId === 2) {
+        // Contrast: High_DI, Action Perturb (12s -> 14s, r = -2.0, stays in High_DI)
+        // If Step 1 hasn't been run yet, compute dynamically; if Step 1 was run, maxNext = 1.00 -> -0.60!
+        const qOld = s8Q[0][2];
+        const maxNext = Math.max(...s8Q[0]);
+        const r = -2.0;
+        const qNew = qOld + alpha * (r + gamma * maxNext - qOld);
+        s8Q[0][2] = qNew;
+        s8Highlight = { r: 0, c: 2 };
+        document.getElementById('s8FormulaStep').textContent =
+          `Q(High_DI, Perturb) = ${qOld.toFixed(2)} + 0.5 * [ -2.00 + 0.8(${maxNext.toFixed(2)}) - ${qOld.toFixed(2)} ] = ${qNew.toFixed(2)}`;
+        document.getElementById('s8FormulaInsight').textContent =
+          maxNext === 1.0
+            ? 'Aksi Perturb memperburuk Makespan 12s -> 14s (tetap di High_DI dengan max Q = 1.00). Q-Table menghukum Perturb ke -0.60 sehingga agen memprioritaskan Move.'
+            : 'Aksi Perturb memperburuk Makespan 12s -> 14s. Jalankan Step 1 terlebih dahulu lalu Contrast untuk melihat efek max Q(High_DI) = 1.00 yang menghasilkan tepat -0.60.';
+      } else if (stepId === 3) {
+        // Step 2: Follow-up Move (11s -> 9.5s, r = +1.5, s' = Mid_DI with max Q' = 0.50)
+        if (s8Q[0][0] === 0) s8Q[0][0] = 1.0; // Ensure realistic prerequisite state if jumped straight to Step 2
+        s8Q[1][0] = Math.max(s8Q[1][0], 0.50); // Mid_DI max Q' = 0.50 reflected cleanly in table
+        const qOld = s8Q[0][0];
+        const maxNext = Math.max(...s8Q[1]);
+        const r = 1.5;
+        const qNew = qOld + alpha * (r + gamma * maxNext - qOld);
+        s8Q[0][0] = qNew;
+        s8Highlight = { r: 0, c: 0 };
+        document.getElementById('s8FormulaStep').textContent =
+          `Q(High_DI, Move) = ${qOld.toFixed(2)} + 0.5 * [ +1.50 + 0.8(${maxNext.toFixed(2)}) - ${qOld.toFixed(2)} ] = +${qNew.toFixed(2)}`;
+        document.getElementById('s8FormulaInsight').textContent =
+          'Perbaikan lanjutan (11s -> 9.5s, r = +1.50) menuju State Mid_DI (max Q\' = 0.50) semakin menguatkan skor Q(High_DI, Move) menjadi +1.45.';
+      }
+
+      renderS8QTable();
+    }
+
+    function resetQStepper() {
+      s8Q = [
+        [0, 0, 0],
+        [0, 0, 0],
+        [0, 0, 0]
+      ];
+      s8Highlight = null;
+      document.getElementById('s8FormulaStep').textContent = 'Seluruh sel Q(s, a) diinisialisasi ke 0.00. Klik Step 1 untuk memulai simulasi Bellman update.';
+      document.getElementById('s8FormulaInsight').textContent = 'Urutan yang disarankan: Step 1 (Move -> +1.00), lalu Contrast (Perturb -> -0.60), kemudian Step 2 (Follow-up Move -> +1.45).';
+      renderS8QTable();
+    }
+
+    /* =========================================================
+       9. SLIDE 9 — INTERACTIVE COMPARISON TABLE & FILTER
+    ========================================================= */
+    const S9_ROWS = [
+      {
+        dim: 'Search Space',
+        cat: 'arch',
+        h1: 'Solution Space (memanipulasi kromosom jadwal secara langsung)',
+        h2: 'Heuristic Space (memilih operator LLH pengubah jadwal)',
+        impact: 'Manipulasi langsung di Solution Space memungkinkan Memetic mengeksplorasi kombinasi jadwal detail, sedangkan Heuristic Space membuat QL-HH sangat ringan dan tidak terikat panjang kromosom.'
+      },
+      {
+        dim: 'Hybrid Taxonomy',
+        cat: 'arch',
+        h1: 'Low-Level Teamwork Hybrid (LTH — Talbi)',
+        h2: 'Online Selection Hyper-Heuristic (Burke et al.)',
+        impact: 'LTH memadukan komponen secara ketat dalam satu loop evolusi, sedangkan Selection Hyper-Heuristic memisahkan strategi kontrol dari operator masalah lewat Domain Barrier.'
+      },
+      {
+        dim: 'Search Basis',
+        cat: 'arch',
+        h1: 'Population-based (multi-point search dengan P kromosom)',
+        h2: 'Single-trajectory / lightweight search dipandu Q-Table',
+        impact: 'Populasi besar menjaga keragaman solusi pada lanskap multimodal, tetapi membutuhkan lebih banyak memori dan evaluasi awal dibanding pendekatan trajektori QL-HH.'
+      },
+      {
+        dim: 'Adaptation Mechanism',
+        cat: 'adapt',
+        h1: 'Fixed pipeline (Crossover -> Mutation -> Local Search)',
+        h2: 'Online learning adaptif berbasis State, Reward, dan Q-Table',
+        impact: 'Ketika karakteristik Workload berubah dari Balanced ke Heavy-Tail, QL-HH otomatis mengubah frekuensi pemilihan LLH tanpa perlu mengubah kode algoritma.'
+      },
+      {
+        dim: 'Core Parameters',
+        cat: 'adapt',
+        h1: 'Population size P, p_c, p_m, top-k ratio, dan LS depth',
+        h2: 'Learning rate alpha, discount gamma, epsilon-decay, State & LLH Pool',
+        impact: 'Sensitivitas Memetic sangat tinggi pada rasio dan kedalaman Local Search; pada QL-HH, kualitas desain State discretization dan kelengkapan LLH Pool menjadi faktor penentu.'
+      },
+      {
+        dim: 'FE Consumption per Iteration',
+        cat: 'fe',
+        h1: 'Tinggi per generasi (P + k_elite x langkah Local Search)',
+        h2: 'Rendah dan granular (1 hingga beberapa FE per keputusan aksi)',
+        impact: 'Di bawah Equal Fitness Evaluation Budget yang ketat (misal 300–600 FE), QL-HH menyelesaikan jauh lebih banyak siklus keputusan dibanding generasi Memetic.'
+      },
+      {
+        dim: 'Convergence Risk',
+        cat: 'fe',
+        h1: 'Cepat halus di awal, namun rawan boros FE jika LS terlalu dalam',
+        h2: 'Memerlukan fase warm-up eksplorasi Q-Table sebelum stabil',
+        impact: 'Mitigasi Memetic adalah Partial Memetic (top-k elite), sedangkan mitigasi QL-HH adalah epsilon-decay terukur dan Move Acceptance yang mencegah stagnasi.'
+      },
+      {
+        dim: 'Workload Generalization',
+        cat: 'adapt',
+        h1: 'Perlu re-tuning parameter GA & neighborhood saat workload berubah',
+        h2: 'Lebih fleksibel berkat Domain Barrier; mudah menambah LLH baru',
+        impact: 'Untuk penyedia Cloud dengan trafik heterogen beragam, modularitas QL-HH mengurangi biaya rekayasa ulang scheduler.'
+      }
+    ];
+
+    let activeS9Filter = 'all';
+    let selectedS9Dim = 'Search Space';
+
+    function filterS9Table(cat) {
+      activeS9Filter = cat;
+      ['all', 'arch', 'fe', 'adapt'].forEach((c) => {
+        const btn = document.getElementById(`s9Filt-${c}`);
+        btn.className = c === cat
+          ? 'px-3 py-1.5 text-xs font-semibold rounded bg-ink text-white'
+          : 'px-3 py-1.5 text-xs font-medium rounded border border-clay bg-chalk text-moss hover:text-ink';
+      });
+      renderS9Table();
+    }
+
+    function selectS9Row(dim) {
+      selectedS9Dim = dim;
+      renderS9Table();
+    }
+
+    function renderS9Table() {
+      const visible = activeS9Filter === 'all' ? S9_ROWS : S9_ROWS.filter((r) => r.cat === activeS9Filter);
+      if (!visible.some((r) => r.dim === selectedS9Dim) && visible.length) {
+        selectedS9Dim = visible[0].dim;
+      }
+
+      document.getElementById('s9CompBody').innerHTML = visible.map((r) => {
+        const isSel = r.dim === selectedS9Dim;
+        return `
+          <tr onclick="selectS9Row('${r.dim.replace(/'/g, "\\'")}')" class="cursor-pointer transition-colors ${isSel ? 'bg-sand' : 'hover:bg-limestone'}">
+            <td class="py-2.5 px-3.5 font-bold text-ink">${r.dim}</td>
+            <td class="py-2.5 px-3.5 text-ink">${r.h1}</td>
+            <td class="py-2.5 px-3.5 text-ink">${r.h2}</td>
+          </tr>`;
+      }).join('');
+
+      const cur = S9_ROWS.find((r) => r.dim === selectedS9Dim) || S9_ROWS[0];
+      document.getElementById('s9ImpactHeader').textContent = `Dampak Cloud Scheduling | Dimensi: ${cur.dim}`;
+      document.getElementById('s9ImpactText').textContent = cur.impact;
+    }
+
+    /* =========================================================
+       10. SLIDE 10 — SIDE-BY-SIDE PSEUDOCODE VIEWER
+    ========================================================= */
+    const S10_CODES = {
+      init: {
+        left: `// Hybrid 1: Memetic Algorithm (Solution Space)
+class MemeticScheduler(etcMatrix, feGuard):
+    POP_SIZE = 24
+    TOP_K_RATIO = 0.20      // Partial Memetic
+    LS_MAX_STEPS = 4
+
+    population = []
+    for p in 0 .. POP_SIZE - 1:
+        if not feGuard.canEval(): break
+        chrom = randomSchedule(numTasks, numVms)
+        ms = feGuard.eval(chrom, etcMatrix)
+        population.push({ chrom, ms })`,
+        right: `// Hybrid 2: Q-Learning Hyper-Heuristic (Heuristic Space)
+class QLHyperHeuristic(etcMatrix, feGuard):
+    STATES = [High_DI, Mid_DI, Low_DI]
+    LLH_POOL = [Move, Swap, LightestReassign, Perturb]
+    Q = zeros(3, 4)
+    alpha = 0.45, gamma = 0.80, eps = 0.35
+
+    current = randomSchedule(numTasks, numVms)
+    currMs  = feGuard.eval(current, etcMatrix)
+    best    = copy(current)`,
+        noteLeft: 'Membutuhkan array populasi 2D sebesar P x n serta evaluasi awal sebanyak P kali FE sebelum generasi pertama dimulai.',
+        noteRight: 'Hanya menyimpan 1 jadwal aktif, 1 jadwal terbaik, matriks Q berukuran 3x4, dan daftar referensi fungsi LLH yang modular.'
+      },
+      loop: {
+        left: `// Core Generation Loop (GA + Embedded Local Search)
+while feGuard.canEval():
+    sortAscendingByMakespan(population)
+    nextPop = copyElites(population, count=2)
+    offspring = []
+
+    while len(nextPop) + len(offspring) < POP_SIZE:
+        if not feGuard.canEval(): break
+        p1, p2 = tournamentSelect(population, k=3)
+        child  = mutate(uniformCrossover(p1, p2))
+        ms     = feGuard.eval(child, etcMatrix)
+        offspring.push({ child, ms })
+
+    // Fase Memetic: Local Search pada top-k elite
+    sortAscendingByMakespan(offspring)
+    for k in 0 .. ceil(len(offspring) * TOP_K_RATIO):
+        if not feGuard.canEval(): break
+        offspring[k] = bottleneckLocalSearch(
+            offspring[k], feGuard, LS_MAX_STEPS
+        )
+    population = nextPop + offspring`,
+        right: `// Core Action Loop (Online Selection + Bellman Update)
+while feGuard.canEval():
+    s = discretizeDI(current, etcMatrix)
+
+    // Epsilon-Greedy Action Selection
+    if rand() < eps:
+        a = randomIndex(LLH_POOL)
+    else:
+        a = argmax(Q[s])
+
+    // Execute chosen LLH across Domain Barrier
+    cand   = LLH_POOL[a](current, etcMatrix)
+    candMs = feGuard.eval(cand, etcMatrix)
+    sNext  = discretizeDI(cand, etcMatrix)
+
+    // Bellman Update & Move Acceptance
+    reward  = (currMs - candMs) if candMs != currMs else -0.05
+    Q[s][a] += alpha * (reward + gamma * max(Q[sNext]) - Q[s][a])
+
+    if acceptMove(currMs, candMs, stagnation):
+        current, currMs = cand, candMs
+    eps = max(0.05, eps * 0.996)`,
+        noteLeft: 'Setiap generasi memanggil seleksi, crossover, mutasi, lalu menyisipkan bottleneckLocalSearch ke dalam tubuh evolusi.',
+        noteRight: 'Setiap iterasi memilih tepat 1 operator LLH, langsung mengevaluasi hasil, memperbarui Q-Table, dan meluruhkan epsilon.'
+      },
+      guard: {
+        left: `// Guarding Nested Loops in Local Search
+function bottleneckLocalSearch(ind, feGuard, maxSteps):
+    for step in 0 .. maxSteps - 1:
+        if not feGuard.canEval(): break   // Wajib dicek!
+        bVm, lVm = findBottleneckAndLightestVM(ind)
+        improved = false
+        for probe in sampledTasksOn(bVm):
+            if not feGuard.canEval(): break
+            candMs = feGuard.eval(tryMove(ind, probe, lVm))
+            if candMs < ind.ms:
+                commitMove(); improved = true; break
+        if not improved: break
+    return ind
+
+// Kompleksitas per Generasi:
+// O( P * n  +  k_elite * L_steps * (n + m) )`,
+        right: `// Unified FEBudgetGuard (Shared by Both Hybrids)
+class FEBudgetGuard(maxFE):
+    used = 0, bestMs = Infinity, history = []
+    function canEval(): return used < maxFE
+    function eval(chrom, etcMatrix):
+        used += 1
+        ms = computeMakespan(chrom, etcMatrix)
+        if ms < bestMs: bestMs = ms
+        recordConvergencePoint(used, bestMs)
+        return ms
+
+// Kompleksitas per Iterasi Aksi QL-HH:
+// O( C_LLH + |A| )   // Sangat ringan & granular`,
+        noteLeft: 'Risiko utama kode Memetic adalah kebocoran FE di dalam nested loop Local Search; pemeriksaan canEval() wajib dipasang di setiap probe.',
+        noteRight: 'Objek FEBudgetGuard identik memastikan setiap algoritma dievaluasi pada titik FE yang sama persis untuk kurva konvergensi.'
+      }
+    };
+
+    function switchS10Code(tab) {
+      ['init', 'loop', 'guard'].forEach((t) => {
+        const btn = document.getElementById(`s10Tab-${t}`);
+        btn.className = t === tab
+          ? 'px-3 py-1.5 text-xs font-semibold rounded bg-chalk text-ink border border-clay'
+          : 'px-3 py-1.5 text-xs font-medium rounded text-moss hover:text-ink';
+      });
+      const d = S10_CODES[tab];
+      document.getElementById('s10CodeLeft').textContent = d.left;
+      document.getElementById('s10CodeRight').textContent = d.right;
+      document.getElementById('s10NoteLeft').textContent = d.noteLeft;
+      document.getElementById('s10NoteRight').textContent = d.noteRight;
+    }
+
+    /* =========================================================
+       11. SLIDE 11 — REAL 4-ALGORITHM CLOUD SCHEDULING LAB
+       Algorithms: Min-Min, Pure GA, Memetic Algorithm, QL-HH
+       All governed by IDENTICAL FEBudgetGuard!
+    ========================================================= */
+    const labState = {
+      hasRun: false,
+      subTab: 'gantt',
+      seedCounter: 2026,
+      lastResult: null,
+      lastDataset: null
+    };
+
+    function syncLabLabels() {
+      document.getElementById('labTasksVal').textContent = document.getElementById('labTasks').value;
+      document.getElementById('labVmsVal').textContent = document.getElementById('labVms').value;
+      document.getElementById('labBudgetVal').textContent = `${document.getElementById('labBudget').value} FE`;
+    }
+
+    function switchLabSubTab(tab) {
+      labState.subTab = tab;
+      const isGantt = tab === 'gantt';
+      document.getElementById('labSubPanel-gantt').classList.toggle('hidden', !isGantt);
+      document.getElementById('labSubPanel-qtable').classList.toggle('hidden', isGantt);
+      document.getElementById('labSubBtn-gantt').className = isGantt
+        ? 'px-2.5 py-1 text-[11px] font-semibold rounded bg-chalk text-ink border border-clay'
+        : 'px-2.5 py-1 text-[11px] font-medium rounded text-moss hover:text-ink';
+      document.getElementById('labSubBtn-qtable').className = !isGantt
+        ? 'px-2.5 py-1 text-[11px] font-semibold rounded bg-chalk text-ink border border-clay'
+        : 'px-2.5 py-1 text-[11px] font-medium rounded text-moss hover:text-ink';
+      document.getElementById('labSubCaption').textContent = isGantt
+        ? 'Perbandingan Load per VM (Memetic vs. QL-HH)'
+        : 'Frekuensi Pemakaian LLH & Q-Table Terpelajari';
+    }
+
+    // Deterministic seeded PRNG (Mulberry32)
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function createWorkloadDataset(numTasks, numVms, pattern, seed) {
+      const rng = mulberry32(seed);
+      const vms = [];
+      for (let j = 0; j < numVms; j++) {
+        // Heterogeneous capacities spanning from fast to slow
+        const ratio = numVms > 1 ? j / (numVms - 1) : 0;
+        const mips = pattern === 'hetero'
+          ? Math.round(1400 - ratio * 1150) // 1400 down to 250 MIPS
+          : Math.round(1000 - ratio * 700); // 1000 down to 300 MIPS
+        const costRate = Number((0.02 + (mips / 1000) * 0.10).toFixed(4));
+        vms.push({ id: `VM${j + 1}`, mips, costRate });
+      }
+
+      const tasks = [];
+      for (let i = 0; i < numTasks; i++) {
+        const u = rng();
+        let mi;
+        if (pattern === 'heavy') {
+          // Heavy-tail: 80% small-medium tasks, 20% very large tasks
+          mi = u < 0.80 ? Math.round(1200 + rng() * 3200) : Math.round(7500 + rng() * 6500);
+        } else if (pattern === 'hetero') {
+          mi = Math.round(800 + Math.pow(u, 1.7) * 11200);
+        } else {
+          mi = Math.round(2000 + u * 5000);
+        }
+        tasks.push({ id: `T${i + 1}`, mi });
+      }
+
+      const etc = tasks.map((t) => vms.map((vm) => t.mi / vm.mips));
+      return { tasks, vms, etc, pattern, seed };
+    }
+
+    function computeVmLoads(chrom, etc, m) {
+      const loads = new Float64Array(m);
+      for (let i = 0; i < chrom.length; i++) {
+        loads[chrom[i]] += etc[i][chrom[i]];
+      }
+      return loads;
+    }
+
+    function createFEBudgetGuard(limit) {
+      const stride = Math.max(1, Math.floor(limit / 65));
+      return {
+        limit,
+        used: 0,
+        bestMs: Infinity,
+        history: [],
+        canEval() {
+          return this.used < this.limit;
+        },
+        eval(chrom, etc, m) {
+          this.used++;
+          const loads = computeVmLoads(chrom, etc, m);
+          let ms = 0;
+          for (let j = 0; j < m; j++) {
+            if (loads[j] > ms) ms = loads[j];
+          }
+          if (ms < this.bestMs) this.bestMs = ms;
+          if (this.used === 1 || this.used % stride === 0 || this.used === this.limit) {
+            this.history.push({ fe: this.used, ms: this.bestMs });
+          }
+          return ms;
+        }
+      };
+    }
+
+    function evaluateCompleteSchedule(chrom, dataset) {
+      const { tasks, vms, etc } = dataset;
+      const n = tasks.length;
+      const m = vms.length;
+      const loads = new Array(m).fill(0);
+      const queues = Array.from({ length: m }, () => []);
+
+      for (let i = 0; i < n; i++) {
+        const vmIdx = chrom[i];
+        const dur = etc[i][vmIdx];
+        loads[vmIdx] += dur;
+        queues[vmIdx].push(dur);
+      }
+
+      const makespan = Math.max(...loads);
+      const minLoad = Math.min(...loads);
+      const sumLoad = loads.reduce((a, b) => a + b, 0);
+      const avgLoad = sumLoad / m;
+      const di = avgLoad > 0 ? (makespan - minLoad) / avgLoad : 0;
+      const aru = makespan > 0 ? (sumLoad / (m * makespan)) * 100 : 0;
+
+      let totalWait = 0;
+      let totalCost = 0;
+      for (let j = 0; j < m; j++) {
+        totalCost += loads[j] * vms[j].costRate;
+        let elapsed = 0;
+        for (let k = 0; k < queues[j].length; k++) {
+          totalWait += elapsed;
+          elapsed += queues[j][k];
+        }
+      }
+
+      return {
+        chrom: chrom.slice(),
+        loads,
+        makespan,
+        avgWait: totalWait / n,
+        di,
+        aru,
+        cost: totalCost
+      };
+    }
+
+    // Algorithm 1: Min-Min Heuristic Baseline
+    function executeMinMin(dataset) {
+      const t0 = performance.now();
+      const n = dataset.tasks.length;
+      const m = dataset.vms.length;
+      const { etc } = dataset;
+      const ready = new Float64Array(m);
+      const unassigned = new Uint8Array(n).fill(1);
+      const chrom = new Array(n).fill(0);
+      let rem = n;
+
+      while (rem > 0) {
+        let bestTask = -1, bestVm = -1, bestCT = Infinity;
+        for (let i = 0; i < n; i++) {
+          if (!unassigned[i]) continue;
+          let minVm = 0;
+          let minCT = ready[0] + etc[i][0];
+          for (let j = 1; j < m; j++) {
+            const ct = ready[j] + etc[i][j];
+            if (ct < minCT) {
+              minCT = ct;
+              minVm = j;
+            }
+          }
+          if (minCT < bestCT) {
+            bestCT = minCT;
+            bestTask = i;
+            bestVm = minVm;
+          }
+        }
+        chrom[bestTask] = bestVm;
+        ready[bestVm] += etc[bestTask][bestVm];
+        unassigned[bestTask] = 0;
+        rem--;
+      }
+
+      const elapsedMs = performance.now() - t0;
+      const metrics = evaluateCompleteSchedule(chrom, dataset);
+      return { ...metrics, feUsed: n, elapsedMs, history: [{ fe: 1, ms: metrics.makespan }] };
+    }
+
+    // Bottleneck-targeted Local Search for Memetic Algorithm (strict FEBudgetGuard)
+    function runBottleneckLS(chrom, currMs, dataset, rng, guard, maxSteps) {
+      const { etc, vms } = dataset;
+      const n = chrom.length;
+      const m = vms.length;
+      const sol = chrom.slice();
+      let bestMs = currMs;
+
+      for (let step = 0; step < maxSteps && guard.canEval(); step++) {
+        const loads = computeVmLoads(sol, etc, m);
+        let bVm = 0, lVm = 0;
+        for (let j = 1; j < m; j++) {
+          if (loads[j] > loads[bVm]) bVm = j;
+          if (loads[j] < loads[lVm]) lVm = j;
+        }
+        if (bVm === lVm) break;
+
+        const bTasks = [];
+        const otherTasks = [];
+        for (let i = 0; i < n; i++) {
+          if (sol[i] === bVm) bTasks.push(i);
+          else otherTasks.push(i);
+        }
+        if (!bTasks.length) break;
+
+        let improved = false;
+
+        // First Improvement Move probes from Bottleneck VM to lightest VM
+        const moveTrials = Math.min(bTasks.length, 4);
+        for (let p = 0; p < moveTrials && guard.canEval(); p++) {
+          const tIdx = bTasks[Math.floor(rng() * bTasks.length)];
+          const prevVm = sol[tIdx];
+          sol[tIdx] = lVm;
+          const candMs = guard.eval(sol, etc, m);
+          if (candMs < bestMs - 1e-9) {
+            bestMs = candMs;
+            improved = true;
+            break;
+          } else {
+            sol[tIdx] = prevVm;
+          }
+        }
+
+        if (improved) continue;
+
+        // First Improvement Swap probes between Bottleneck VM and other VMs
+        if (otherTasks.length > 0) {
+          const swapTrials = Math.min(bTasks.length, 3);
+          for (let p = 0; p < swapTrials && guard.canEval(); p++) {
+            const tA = bTasks[Math.floor(rng() * bTasks.length)];
+            const tB = otherTasks[Math.floor(rng() * otherTasks.length)];
+            const vA = sol[tA], vB = sol[tB];
+            sol[tA] = vB;
+            sol[tB] = vA;
+            const candMs = guard.eval(sol, etc, m);
+            if (candMs < bestMs - 1e-9) {
+              bestMs = candMs;
+              improved = true;
+              break;
+            } else {
+              sol[tA] = vA;
+              sol[tB] = vB;
+            }
+          }
+        }
+        if (!improved) break;
+      }
+
+      return { chrom: sol, ms: bestMs };
+    }
+
+    // Algorithm 2 & 3: Pure GA vs. Memetic Algorithm (Partial Bottleneck Local Search)
+    function executeGAFamily(dataset, maxFE, seed, isMemetic) {
+      const t0 = performance.now();
+      const rng = mulberry32(seed);
+      const n = dataset.tasks.length;
+      const m = dataset.vms.length;
+      const { etc } = dataset;
+      const guard = createFEBudgetGuard(maxFE);
+
+      const POP_SIZE = 24;
+      const ELITES = 2;
+      const PC = 0.85;
+      const PM = 1 / n;
+
+      let pop = [];
+      for (let p = 0; p < POP_SIZE && guard.canEval(); p++) {
+        const chrom = Array.from({ length: n }, () => Math.floor(rng() * m));
+        const ms = guard.eval(chrom, etc, m);
+        pop.push({ chrom, ms });
+      }
+      pop.sort((a, b) => a.ms - b.ms);
+      let best = { chrom: pop[0].chrom.slice(), ms: pop[0].ms };
+
+      const selectParent = () => {
+        let win = pop[Math.floor(rng() * pop.length)];
+        for (let k = 1; k < 3; k++) {
+          const c = pop[Math.floor(rng() * pop.length)];
+          if (c.ms < win.ms) win = c;
+        }
+        return win;
+      };
+
+      while (guard.canEval()) {
+        const nextPop = [];
+        for (let e = 0; e < Math.min(ELITES, pop.length); e++) {
+          nextPop.push({ chrom: pop[e].chrom.slice(), ms: pop[e].ms });
+        }
+
+        const offspring = [];
+        while (nextPop.length + offspring.length < POP_SIZE && guard.canEval()) {
+          const p1 = selectParent();
+          const p2 = selectParent();
+          const child = p1.chrom.slice();
+
+          if (rng() < PC) {
+            for (let i = 0; i < n; i++) {
+              if (rng() < 0.5) child[i] = p2.chrom[i];
+            }
+          }
+          for (let i = 0; i < n; i++) {
+            if (rng() < PM) child[i] = Math.floor(rng() * m);
+          }
+
+          const ms = guard.eval(child, etc, m);
+          if (ms < best.ms) best = { chrom: child.slice(), ms };
+          offspring.push({ chrom: child, ms });
+        }
+
+        // Partial Memetic: apply Bottleneck Local Search to top 20% offspring within FE budget
+        if (isMemetic && guard.canEval() && offspring.length > 0) {
+          offspring.sort((a, b) => a.ms - b.ms);
+          const topK = Math.max(2, Math.ceil(offspring.length * 0.20));
+          for (let k = 0; k < topK && guard.canEval(); k++) {
+            const ref = runBottleneckLS(offspring[k].chrom, offspring[k].ms, dataset, rng, guard, 4);
+            offspring[k].chrom = ref.chrom;
+            offspring[k].ms = ref.ms;
+            if (ref.ms < best.ms) best = { chrom: ref.chrom.slice(), ms: ref.ms };
+          }
+        }
+
+        pop = nextPop.concat(offspring);
+        pop.sort((a, b) => a.ms - b.ms);
+        if (pop[0].ms < best.ms) best = { chrom: pop[0].chrom.slice(), ms: pop[0].ms };
+      }
+
+      const elapsedMs = performance.now() - t0;
+      const metrics = evaluateCompleteSchedule(best.chrom, dataset);
+      return { ...metrics, feUsed: guard.used, elapsedMs, history: guard.history };
+    }
+
+    // Algorithm 4: Q-Learning Hyper-Heuristic (QL-HH) with 3 DI States & 4 real LLHs
+    function executeQLHH(dataset, maxFE, seed) {
+      const t0 = performance.now();
+      const rng = mulberry32(seed);
+      const n = dataset.tasks.length;
+      const m = dataset.vms.length;
+      const { etc } = dataset;
+      const guard = createFEBudgetGuard(maxFE);
+
+      // 3 DI states x 4 LLHs
+      const qTable = [
+        [0, 0, 0, 0], // High_DI
+        [0, 0, 0, 0], // Mid_DI
+        [0, 0, 0, 0]  // Low_DI
+      ];
+      const llhCounts = [0, 0, 0, 0];
+      const alpha = 0.45;
+      const gamma = 0.80;
+      let eps = 0.35;
+
+      const getStateAndBottleneck = (chrom) => {
+        const loads = computeVmLoads(chrom, etc, m);
+        let maxL = loads[0], minL = loads[0], sumL = loads[0];
+        let bVm = 0, lVm = 0;
+        for (let j = 1; j < m; j++) {
+          const v = loads[j];
+          sumL += v;
+          if (v > maxL) { maxL = v; bVm = j; }
+          if (v < minL) { minL = v; lVm = j; }
+        }
+        const avg = sumL / m;
+        const di = avg > 0 ? (maxL - minL) / avg : 0;
+        const state = di >= 0.45 ? 0 : (di >= 0.15 ? 1 : 2);
+        return { state, bVm, lVm, loads };
+      };
+
+      // Initial random schedule
+      let curr = Array.from({ length: n }, () => Math.floor(rng() * m));
+      let currMs = guard.eval(curr, etc, m);
+      let best = curr.slice();
+      let bestMs = currMs;
+      let stagnation = 0;
+
+      while (guard.canEval()) {
+        const info = getStateAndBottleneck(curr);
+        const s = info.state;
+
+        // Epsilon-greedy action selection
+        let action;
+        if (rng() < eps) {
+          action = Math.floor(rng() * 4);
+        } else {
+          let bestVal = -Infinity;
+          let ties = [];
+          for (let a = 0; a < 4; a++) {
+            if (qTable[s][a] > bestVal + 1e-9) {
+              bestVal = qTable[s][a];
+              ties = [a];
+            } else if (Math.abs(qTable[s][a] - bestVal) <= 1e-9) {
+              ties.push(a);
+            }
+          }
+          action = ties[Math.floor(rng() * ties.length)];
+        }
+        llhCounts[action]++;
+
+        // Apply chosen LLH to generate candidate schedule
+        const cand = curr.slice();
+        const bTasks = [];
+        const oTasks = [];
+        for (let i = 0; i < n; i++) {
+          if (cand[i] === info.bVm) bTasks.push(i);
+          else oTasks.push(i);
+        }
+
+        if (action === 0 && bTasks.length > 0) {
+          // LLH1: Bottleneck Move (move a task from Bottleneck VM to lightest VM)
+          const tIdx = bTasks[Math.floor(rng() * bTasks.length)];
+          cand[tIdx] = info.lVm;
+        } else if (action === 1 && bTasks.length > 0 && oTasks.length > 0) {
+          // LLH2: Cross-VM Swap (swap a task on Bottleneck VM with a task on another VM)
+          const tA = bTasks[Math.floor(rng() * bTasks.length)];
+          const tB = oTasks[Math.floor(rng() * oTasks.length)];
+          const tmp = cand[tA];
+          cand[tA] = cand[tB];
+          cand[tB] = tmp;
+        } else if (action === 2 && bTasks.length > 0) {
+          // LLH3: Lightest-VM Reassign / Min-Min style greedy reassignment of a bottleneck task
+          const tIdx = bTasks[Math.floor(rng() * bTasks.length)];
+          let bestDest = info.bVm;
+          let bestProjected = Infinity;
+          for (let j = 0; j < m; j++) {
+            const proj = j === info.bVm ? info.loads[j] : info.loads[j] + etc[tIdx][j];
+            if (proj < bestProjected) {
+              bestProjected = proj;
+              bestDest = j;
+            }
+          }
+          cand[tIdx] = bestDest;
+        } else {
+          // LLH4: Random Perturbation (2 random task reassignments to escape local optima)
+          for (let k = 0; k < 2; k++) {
+            const tIdx = Math.floor(rng() * n);
+            cand[tIdx] = Math.floor(rng() * m);
+          }
+        }
+
+        const candMs = guard.eval(cand, etc, m);
+        const nextInfo = getStateAndBottleneck(cand);
+        const sNext = nextInfo.state;
+
+        // Reward calculation & Bellman update
+        const diff = currMs - candMs;
+        const reward = Math.abs(diff) < 1e-9 ? -0.05 : diff;
+        const maxNextQ = Math.max(...qTable[sNext]);
+        qTable[s][action] = qTable[s][action] + alpha * (reward + gamma * maxNextQ - qTable[s][action]);
+
+        // Move acceptance: accept improvements, or slight escape move when stagnating
+        if (candMs < currMs - 1e-9) {
+          curr = cand;
+          currMs = candMs;
+          stagnation = 0;
+          if (candMs < bestMs) {
+            bestMs = candMs;
+            best = cand.slice();
+          }
+        } else {
+          stagnation++;
+          if (stagnation > 22 && candMs < currMs * 1.03 && rng() < 0.25) {
+            curr = cand;
+            currMs = candMs;
+            stagnation = 0;
+          }
+        }
+
+        eps = Math.max(0.05, eps * 0.996);
+      }
+
+      const elapsedMs = performance.now() - t0;
+      const metrics = evaluateCompleteSchedule(best, dataset);
+      return {
+        ...metrics,
+        feUsed: guard.used,
+        elapsedMs,
+        history: guard.history,
+        qTable,
+        llhCounts
+      };
+    }
+
+    function runSingleLab() {
+      const n = Number(document.getElementById('labTasks').value);
+      const m = Number(document.getElementById('labVms').value);
+      const maxFE = Number(document.getElementById('labBudget').value);
+      const pattern = document.getElementById('labPattern').value;
+
+      labState.seedCounter += 17;
+      const seed = labState.seedCounter;
+      const dataset = createWorkloadDataset(n, m, pattern, seed);
+
+      const resMinMin = executeMinMin(dataset);
+      const resGA = executeGAFamily(dataset, maxFE, seed + 101, false);
+      const resMemetic = executeGAFamily(dataset, maxFE, seed + 101, true);
+      const resQLHH = executeQLHH(dataset, maxFE, seed + 101);
+
+      labState.hasRun = true;
+      labState.lastDataset = dataset;
+      labState.lastResult = {
+        mode: 'single',
+        maxFE,
+        minmin: resMinMin,
+        ga: resGA,
+        memetic: resMemetic,
+        qlhh: resQLHH
+      };
+
+      const winner = resMemetic.makespan <= resQLHH.makespan ? 'Memetic Algorithm' : 'QL-HH';
+      const diffPct = Math.abs(((resMemetic.makespan - resQLHH.makespan) / Math.max(resMemetic.makespan, resQLHH.makespan)) * 100);
+      document.getElementById('labStatusBanner').innerHTML =
+        `<strong>Single Run (Seed ${seed} | ${n} Tasks, ${m} VMs, ${pattern}, Budget ${maxFE} FE):</strong> ` +
+        `Memetic = <strong class="text-forest">${resMemetic.makespan.toFixed(2)} s</strong> (${resMemetic.elapsedMs.toFixed(1)} ms) vs. ` +
+        `QL-HH = <strong class="text-terracotta">${resQLHH.makespan.toFixed(2)} s</strong> (${resQLHH.elapsedMs.toFixed(1)} ms) | ` +
+        `Unggul pada run ini: <strong>${winner}</strong> (selisih ${diffPct.toFixed(2)}%).`;
+
+      renderLabConvergence(labState.lastResult);
+      renderLabGanttComparison(labState.lastResult, dataset);
+      renderLabQTableAndUsage(resQLHH);
+      renderLabMetricsSingle(labState.lastResult);
+    }
+
+    function calcStats(arr) {
+      const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+      const v = arr.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / arr.length;
+      return { mean, std: Math.sqrt(v) };
+    }
+
+    function runAblation10xLab() {
+      const n = Number(document.getElementById('labTasks').value);
+      const m = Number(document.getElementById('labVms').value);
+      const maxFE = Number(document.getElementById('labBudget').value);
+      const pattern = document.getElementById('labPattern').value;
+
+      const baseSeed = labState.seedCounter + 53;
+      const dataset = createWorkloadDataset(n, m, pattern, baseSeed);
+      const mm = executeMinMin(dataset);
+
+      const makeBucket = () => ({ ms: [], wait: [], di: [], aru: [], cost: [], time: [], fe: [] });
+      const b = { minmin: makeBucket(), ga: makeBucket(), memetic: makeBucket(), qlhh: makeBucket() };
+
+      let memWins = 0, qlWins = 0, ties = 0;
+      let lastGA, lastMem, lastQL;
+
+      for (let r = 0; r < 10; r++) {
+        const runSeed = baseSeed + 100 + r * 41;
+        const rGA = executeGAFamily(dataset, maxFE, runSeed, false);
+        const rMem = executeGAFamily(dataset, maxFE, runSeed, true);
+        const rQL = executeQLHH(dataset, maxFE, runSeed);
+
+        const push = (k, rec) => {
+          b[k].ms.push(rec.makespan);
+          b[k].wait.push(rec.avgWait);
+          b[k].di.push(rec.di);
+          b[k].aru.push(rec.aru);
+          b[k].cost.push(rec.cost);
+          b[k].time.push(rec.elapsedMs);
+          b[k].fe.push(rec.feUsed);
+        };
+        push('minmin', mm);
+        push('ga', rGA);
+        push('memetic', rMem);
+        push('qlhh', rQL);
+
+        if (Math.abs(rMem.makespan - rQL.makespan) < 1e-4) ties++;
+        else if (rMem.makespan < rQL.makespan) memWins++;
+        else qlWins++;
+
+        if (r === 9) {
+          lastGA = rGA;
+          lastMem = rMem;
+          lastQL = rQL;
+        }
+      }
+
+      labState.hasRun = true;
+      labState.lastDataset = dataset;
+      labState.lastResult = {
+        mode: 'ablation10x',
+        maxFE,
+        minmin: mm,
+        ga: lastGA,
+        memetic: lastMem,
+        qlhh: lastQL
+      };
+
+      const memStat = calcStats(b.memetic.ms);
+      const qlStat = calcStats(b.qlhh.ms);
+      document.getElementById('labStatusBanner').innerHTML =
+        `<strong>10x Ablation Study (10 Random Seeds | ${n} Tasks, ${m} VMs, Budget ${maxFE} FE):</strong> ` +
+        `Memetic Mean = <strong class="text-forest">${memStat.mean.toFixed(2)} &plusmn; ${memStat.std.toFixed(2)} s</strong> vs. ` +
+        `QL-HH Mean = <strong class="text-terracotta">${qlStat.mean.toFixed(2)} &plusmn; ${qlStat.std.toFixed(2)} s</strong> | ` +
+        `Win Rate: <strong>Memetic ${memWins}/10 (${memWins * 10}%)</strong> vs. <strong>QL-HH ${qlWins}/10 (${qlWins * 10}%)</strong>` +
+        (ties > 0 ? ` (Tie ${ties}/10)` : '') + '.';
+
+      renderLabConvergence(labState.lastResult);
+      renderLabGanttComparison(labState.lastResult, dataset);
+      renderLabQTableAndUsage(lastQL);
+      renderLabMetrics10x(b);
+    }
+
+    function renderLabConvergence(res) {
+      const W = 520, H = 220;
+      const padL = 48, padR = 14, padT = 14, padB = 32;
+      const cw = W - padL - padR;
+      const ch = H - padT - padB;
+      const maxFE = res.maxFE;
+
+      const vals = [
+        res.minmin.makespan,
+        ...res.ga.history.map((p) => p.ms),
+        ...res.memetic.history.map((p) => p.ms),
+        ...res.qlhh.history.map((p) => p.ms)
+      ];
+      const yMin = Math.max(0, Math.min(...vals) * 0.94);
+      const yMax = Math.max(...vals) * 1.04 + 0.5;
+
+      const xOf = (fe) => padL + (fe / maxFE) * cw;
+      const yOf = (v) => padT + ch - ((v - yMin) / (yMax - yMin)) * ch;
+      const pathOf = (hist) => hist.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xOf(p.fe).toFixed(1)} ${yOf(p.ms).toFixed(1)}`).join(' ');
+
+      let grid = '';
+      for (let g = 0; g <= 4; g++) {
+        const v = yMin + ((yMax - yMin) * g) / 4;
+        const y = yOf(v);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#EBE6DA" stroke-width="1" />`;
+        grid += `<text x="${padL - 7}" y="${y + 3.5}" font-size="10" fill="#525D55" text-anchor="end">${v.toFixed(1)}</text>`;
+      }
+
+      let xLabels = '';
+      for (let g = 0; g <= 4; g++) {
+        const fe = Math.round((maxFE * g) / 4);
+        xLabels += `<text x="${xOf(fe)}" y="${H - 12}" font-size="10" fill="#525D55" text-anchor="middle">${fe}</text>`;
+      }
+
+      const mmY = yOf(res.minmin.makespan);
+
+      document.getElementById('labConvergenceSvg').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Convergence Curve Makespan vs FE">
+          ${grid}
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#9C9588" stroke-width="1" />
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#9C9588" stroke-width="1" />
+          ${xLabels}
+          <text x="${padL + cw / 2}" y="${H - 1}" font-size="10" font-weight="600" fill="#525D55" text-anchor="middle">Fitness Evaluations (FE)</text>
+          <line x1="${padL}" y1="${mmY}" x2="${W - padR}" y2="${mmY}" stroke="#436469" stroke-width="1.5" stroke-dasharray="5 3" />
+          <path d="${pathOf(res.ga.history)}" fill="none" stroke="#A97D32" stroke-width="1.8" />
+          <path d="${pathOf(res.memetic.history)}" fill="none" stroke="#2B593F" stroke-width="2.2" />
+          <path d="${pathOf(res.qlhh.history)}" fill="none" stroke="#A64F2C" stroke-width="2.2" />
+        </svg>`;
+    }
+
+    function renderLabGanttComparison(res, dataset) {
+      const vms = dataset.vms;
+      const maxScale = Math.max(res.memetic.makespan, res.qlhh.makespan) * 1.08;
+
+      const buildCol = (title, colorCls, barBg, rec) => {
+        const rows = vms.map((vm, j) => {
+          const load = rec.loads[j];
+          const pct = Math.min(100, (load / maxScale) * 100);
+          const isBot = Math.abs(load - rec.makespan) < 1e-6;
+          return `
+            <div>
+              <div class="flex justify-between text-[11px] tabular-nums mb-0.5">
+                <span class="font-semibold text-ink">${vm.id} <span class="font-normal text-moss">(${vm.mips})</span></span>
+                <span class="${isBot ? 'font-bold ' + colorCls : 'text-moss'}">${load.toFixed(1)} s</span>
+              </div>
+              <div class="w-full h-3 bg-sand rounded-sm overflow-hidden">
+                <div class="h-full ${barBg}" style="width:${pct.toFixed(1)}%;"></div>
+              </div>
+            </div>`;
+        }).join('');
+
+        return `
+          <div class="p-3 bg-limestone border border-clay rounded space-y-2">
+            <div class="flex justify-between items-baseline border-b border-clay pb-1.5 tabular-nums">
+              <span class="text-xs font-bold ${colorCls}">${title}</span>
+              <span class="text-[11px] font-semibold text-ink">MS ${rec.makespan.toFixed(2)}s | DI ${rec.di.toFixed(3)}</span>
+            </div>
+            <div class="space-y-1.5">${rows}</div>
+          </div>`;
+      };
+
+      document.getElementById('labSubPanel-gantt').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${buildCol('Memetic Algorithm', 'text-forest', 'bg-forest', res.memetic)}
+          ${buildCol('QL-HH', 'text-terracotta', 'bg-terracotta', res.qlhh)}
+        </div>`;
+    }
+
+    function renderLabQTableAndUsage(qlRec) {
+      const names = ['LLH1: Bottleneck Move', 'LLH2: Cross-VM Swap', 'LLH3: Lightest Reassign', 'LLH4: Random Perturb'];
+      const shortNames = ['Move', 'Swap', 'Reassign', 'Perturb'];
+      const totalCalls = qlRec.llhCounts.reduce((a, b) => a + b, 0) || 1;
+
+      const usageHtml = names.map((nm, idx) => {
+        const cnt = qlRec.llhCounts[idx];
+        const pct = (cnt / totalCalls) * 100;
+        return `
+          <div>
+            <div class="flex justify-between text-[11px] tabular-nums mb-0.5">
+              <span class="font-medium text-ink">${nm}</span>
+              <span class="font-semibold text-terracotta">${cnt}x (${pct.toFixed(1)}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-sand rounded-sm overflow-hidden">
+              <div class="h-full bg-terracotta" style="width:${pct.toFixed(1)}%;"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const stLabels = ['High_DI', 'Mid_DI', 'Low_DI'];
+      const qRows = qlRec.qTable.map((row, rIdx) => {
+        const bestVal = Math.max(...row);
+        const cells = row.map((v) => {
+          const isBest = Math.abs(v - bestVal) < 1e-6 && v !== 0;
+          const cls = isBest ? 'bg-forestsoft text-forest font-bold' : (v < 0 ? 'text-terracotta' : 'text-ink');
+          return `<td class="py-1.5 px-2 text-right ${cls}">${(v > 0 ? '+' : '') + v.toFixed(2)}</td>`;
+        }).join('');
+        return `<tr><td class="py-1.5 px-2 font-semibold text-ink bg-limestone">${stLabels[rIdx]}</td>${cells}</tr>`;
+      }).join('');
+
+      document.getElementById('labSubPanel-qtable').innerHTML = `
+        <div class="space-y-2">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-moss">Distribusi Pemakaian LLH (${totalCalls} Aksi)</p>
+          <div class="space-y-1.5">${usageHtml}</div>
+        </div>
+        <div class="border border-clay rounded overflow-hidden">
+          <table class="w-full text-left border-collapse text-[11px] tabular-nums">
+            <thead>
+              <tr class="bg-sand border-b border-clay text-ink">
+                <th class="py-1.5 px-2 font-bold">Learned Q-Table</th>
+                ${shortNames.map((s) => `<th class="py-1.5 px-2 font-bold text-right">${s}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-clay bg-chalk">${qRows}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function renderLabMetricsSingle(res) {
+      const list = [
+        { name: 'Min-Min (Baseline)', rec: res.minmin, bg: 'bg-chalk', nameCls: 'text-slate' },
+        { name: 'Pure GA (Baseline)', rec: res.ga, bg: 'bg-chalk', nameCls: 'text-ochre' },
+        { name: 'Memetic Algorithm (Hybrid 1)', rec: res.memetic, bg: 'bg-forestsoft', nameCls: 'text-forest' },
+        { name: 'QL-HH (Hybrid 2)', rec: res.qlhh, bg: 'bg-terrasoft', nameCls: 'text-terracotta' }
+      ];
+      const bestMs = Math.min(...list.map((x) => x.rec.makespan));
+
+      document.getElementById('labMetricsBody').innerHTML = list.map(({ name, rec, bg, nameCls }) => {
+        const isBest = Math.abs(rec.makespan - bestMs) < 1e-6;
+        return `
+          <tr class="${bg}">
+            <td class="py-2 px-3 font-bold ${nameCls}">${name}</td>
+            <td class="py-2 px-3 text-right ${isBest ? 'font-bold text-forest' : 'font-semibold text-ink'}">${rec.makespan.toFixed(2)}</td>
+            <td class="py-2 px-3 text-right text-moss">${rec.avgWait.toFixed(2)}</td>
+            <td class="py-2 px-3 text-right text-moss">${rec.di.toFixed(3)}</td>
+            <td class="py-2 px-3 text-right text-moss">${rec.aru.toFixed(1)}%</td>
+            <td class="py-2 px-3 text-right text-moss">$${rec.cost.toFixed(2)}</td>
+            <td class="py-2 px-3 text-right text-moss">${rec.elapsedMs.toFixed(2)}</td>
+            <td class="py-2 px-3 text-right font-semibold text-ink">${rec.feUsed}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderLabMetrics10x(buckets) {
+      const fmt = (arr, d) => {
+        const s = calcStats(arr);
+        return `${s.mean.toFixed(d)} &plusmn; ${s.std.toFixed(d)}`;
+      };
+      const list = [
+        { name: 'Min-Min (Deterministic)', b: buckets.minmin, bg: 'bg-chalk', nameCls: 'text-slate' },
+        { name: 'Pure GA (10x Runs)', b: buckets.ga, bg: 'bg-chalk', nameCls: 'text-ochre' },
+        { name: 'Memetic Algorithm (10x Runs)', b: buckets.memetic, bg: 'bg-forestsoft', nameCls: 'text-forest' },
+        { name: 'QL-HH (10x Runs)', b: buckets.qlhh, bg: 'bg-terrasoft', nameCls: 'text-terracotta' }
+      ];
+      const bestMean = Math.min(...list.map((x) => calcStats(x.b.ms).mean));
+
+      document.getElementById('labMetricsBody').innerHTML = list.map(({ name, b, bg, nameCls }) => {
+        const isBest = Math.abs(calcStats(b.ms).mean - bestMean) < 1e-6;
+        return `
+          <tr class="${bg}">
+            <td class="py-2 px-3 font-bold ${nameCls}">${name}</td>
+            <td class="py-2 px-3 text-right ${isBest ? 'font-bold text-forest' : 'font-semibold text-ink'}">${fmt(b.ms, 2)}</td>
+            <td class="py-2 px-3 text-right text-moss">${fmt(b.wait, 2)}</td>
+            <td class="py-2 px-3 text-right text-moss">${fmt(b.di, 3)}</td>
+            <td class="py-2 px-3 text-right text-moss">${fmt(b.aru, 1)}%</td>
+            <td class="py-2 px-3 text-right text-moss">$${fmt(b.cost, 2)}</td>
+            <td class="py-2 px-3 text-right text-moss">${fmt(b.time, 2)}</td>
+            <td class="py-2 px-3 text-right font-semibold text-ink">${Math.round(calcStats(b.fe).mean)}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    /* =========================================================
+       12. SLIDE 12 — SCENARIO DECISION HELPER & COPY CITATIONS
+    ========================================================= */
+    const decisionState = { fe: 'generous', wl: 'static', pr: 'makespan' };
+
+    function setDecision(dim, val) {
+      decisionState[dim] = val;
+      renderDecisionHelper();
+    }
+
+    function renderDecisionHelper() {
+      const setBtn = (id, active, color) => {
+        const el = document.getElementById(id);
+        el.className = active
+          ? `py-1.5 px-2 text-xs font-semibold rounded text-white ${color}`
+          : 'py-1.5 px-2 text-xs font-semibold rounded border border-clay bg-chalk text-moss hover:text-ink';
+      };
+
+      setBtn('dec-fe-tight', decisionState.fe === 'tight', 'bg-terracotta');
+      setBtn('dec-fe-generous', decisionState.fe === 'generous', 'bg-forest');
+      setBtn('dec-wl-static', decisionState.wl === 'static', 'bg-forest');
+      setBtn('dec-wl-dynamic', decisionState.wl === 'dynamic', 'bg-terracotta');
+      setBtn('dec-pr-makespan', decisionState.pr === 'makespan', 'bg-forest');
+      setBtn('dec-pr-modular', decisionState.pr === 'modular', 'bg-terracotta');
+
+      let memScore = 0;
+      let qlScore = 0;
+      if (decisionState.fe === 'generous') memScore++; else qlScore++;
+      if (decisionState.wl === 'static') memScore++; else qlScore++;
+      if (decisionState.pr === 'makespan') memScore++; else qlScore++;
+
+      const titleEl = document.getElementById('decResultTitle');
+      const reasonEl = document.getElementById('decResultReason');
+
+      if (memScore > qlScore) {
+        titleEl.textContent = 'Rekomendasi: Hybrid 1 (Memetic Algorithm — GA + Partial Local Search)';
+        titleEl.className = 'text-sm font-bold text-forest mt-0.5';
+        reasonEl.textContent =
+          'Kombinasi eksplorasi populasi GA dan Bottleneck Local Search mampu menekan Makespan paling agresif saat Equal FE Budget memadai dan pola Workload bersifat Static Batch.';
+      } else {
+        titleEl.textContent = 'Rekomendasi: Hybrid 2 (Q-Learning Hyper-Heuristic — QL-HH)';
+        titleEl.className = 'text-sm font-bold text-terracotta mt-0.5';
+        reasonEl.textContent =
+          'Konsumsi FE yang granular, mekanisme Online Selection adaptif terhadap perubahan pola Workload, serta modularitas Domain Barrier menjadikan QL-HH lebih efisien dan minim Scheduling Overhead.';
+      }
+    }
+
+    function copyAllCitations() {
+      const citationsText = [
+        'Hybrid 1 — Memetic Algorithm:',
+        '1. Keshanchi, B., & Navimipour, N. J. (2016). Priority-Based Task Scheduling in the Cloud Systems Using a Memetic Algorithm. Journal of Circuits, Systems and Computers, 25(10), 1650119.',
+        '2. Zhang, Y., Tong, F., Li, C., & Xu, Y. (2021). Bi-Objective Workflow Scheduling on Heterogeneous Computing Systems Using a Memetic Algorithm. Electronics (MDPI), 10(2), 209.',
+        '3. Sandhya, C., Alphonsa, M., Biksham, V., Roy, T. L. D., & Medishetti, S. K. (2026). Energy and Carbon Emission Aware Task Scheduling in Cloud Computing Using Memetic Optimization Framework. IJISA, 18(4), 73-96.',
+        '',
+        'Hybrid 2 — Q-Learning Hyper-Heuristic (QL-HH):',
+        '4. Burke, E. K., Hyde, M. R., Kendall, G., Ochoa, G., Ozcan, E., & Woodward, J. R. (2019). A Classification of Hyper-Heuristic Approaches: Revisited. Handbook of Metaheuristics, Springer.',
+        '5. Tsai, C.-W., Huang, W.-C., Chiang, M.-H., Chiang, M.-C., & Yang, C.-S. (2014). A Hyper-Heuristic Scheduling Algorithm for Cloud. IEEE Transactions on Cloud Computing, 2(2), 236-250.',
+        '6. Yin, L., Sun, C., Gao, M., Fang, Y., Li, M., & Zhou, F. (2023). Hyper-Heuristic Task Scheduling Algorithm Based on Reinforcement Learning in Cloud Computing. Intelligent Automation & Soft Computing, 37(2), 1587-1608.',
+        '7. Upadhyay, A., Thakur, R., Thakur, A., & Upadhyay, K. (2025). Optimization of Cloud Scheduling Using Q-Learning Hyperheuristic Algorithm. International Journal of Applied Mathematics, 38, 2924-2939.'
+      ].join('\n');
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = citationsText;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+
+        const msg = document.getElementById('copyConfirmMsg');
+        msg.classList.remove('hidden');
+        setTimeout(() => msg.classList.add('hidden'), 3000);
+      } catch (err) {
+        console.error('Copy failed:', err);
+      }
+    }
+
+    /* =========================================================
+       INITIALIZE ALL 12 SLIDES & AUTO-RUN LIVE LAB ON LOAD
+    ========================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      goToSlide(1);
+      selectTalbi('LTH');
+      selectBurke('heuristic');
+      renderSandbox();
+      renderS4Pipeline();
+      setS4Mode('init');
+      setS5Toy('before');
+      updateS5Calculator();
+      selectQLBlock('agent');
+      selectBellmanSymbol('qsa');
+      updateS7BellmanCalc();
+      resetQStepper();
+      renderS9Table();
+      switchS10Code('init');
+      syncLabLabels();
+      runSingleLab(); // Auto-run so Slide 11 is immediately populated
+      renderDecisionHelper();
+    });
+  </script>
+</body>
+
+</html>
